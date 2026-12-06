@@ -951,7 +951,7 @@ function rimbaBody(kind,model,mat,s,K,wings){
   }
   return body}
 function buildEnemy(kind){
-  const K=KINDS[kind],root=new THREE.Group(),model=new THREE.Group(),wings=[];root.add(model);
+  const K=KINDS[kind],root=new THREE.Group(),model=new THREE.Group(),wings=[];root.add(model);model.rotation.order='YXZ';
   const ch=MAP.ch||1,mat=lam(ch===3?DC[kind]:ch===2?0xb9ae93:K.color),s=K.size;let body;
   if(ch===3)body=sandBody(kind,model,mat,s,K,wings);else if(ch===2)body=skelBody(kind,model,mat,s,K,wings);else if(RIMBA1[kind])body=rimbaBody(kind,model,mat,s,K,wings);else{
   body=part(G.sph,mat,s,s*.85,s,0,s*.8,0,model);
@@ -1674,6 +1674,63 @@ function mkPet(id,st){
   outline(g,.018,.07);g.scale.setScalar([1.1,1.3,1.5][st]);return g;
 }
 const ACT=[],PH={g:null,x:0,z:0};
+/* ---------- animasi serang unik: monster ---------- */
+const MATK_P={blob:.55,fast:.22,tank:.9,bat:.5,haste:.52,hop:.6,heal:.78,split:.7,bit:.21,mini:.8,boss:1.1};
+function monAtk(e,dt,py){
+  const k=e.kind,m=e.model,PI=Math.PI,p=MATK_P[k]||.6,t0=e.ap||0,t=t0+dt,c=(t%p)/p,s=e.size,ry=m.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),w=Math.sin(c*PI);
+  e.ap=t;let lu=0,rx=0,rz=0,dy=0,sx=1,sy=1;
+  if(k==='blob'){lu=.25*w;sy=1+.3*Math.sin(c*PI*2);sx=1-.15*Math.sin(c*PI*2)}               /* hantam memipih */
+  else if(k==='fast'){lu=.5*w;rz=.15*Math.sin(t*40)}                                        /* tusukan beruntun */
+  else if(k==='tank'){if(c<.6){rx=-.25*c/.6;lu=-.15*c/.6}else{const q=Math.sin((c-.6)/.4*PI);rx=.5*q;lu=.5*q}} /* seruduk berat */
+  else if(k==='bat'){dy=-.55*w;rx=.6*w;lu=.3*w}                                              /* menukik */
+  else if(k==='haste'){rz=.5*Math.sin(c*PI*2);lu=.22*Math.abs(Math.sin(c*PI*2))}             /* sabetan tanduk kiri-kanan */
+  else if(k==='hop'){dy=.9*w;rx=.35*Math.cos(c*PI);if(c>.86){sy=.7;sx=1.2}}                  /* lompat injak */
+  else if(k==='heal'){rz=.3*Math.sin(c*PI*2);dy=.12*Math.abs(Math.sin(c*PI*2));if(R()<dt*8)spark(e.x+fx*s,e.cy+.2,e.z+fz*s,0x7ed957,1,{speed:.6,up:1.2,grav:0,life:.5,size:.07})} /* goyang tebar spora */
+  else if(k==='split'){const q=Math.abs(Math.sin(c*PI*2));sx=1+.3*q;sy=1-.15*q;lu=.2*Math.sin(c*PI*2)}  /* melebar menghimpit */
+  else if(k==='bit'){lu=.3*w;rz=.25*Math.sin(t*45)}                                          /* gigit kecil cepat */
+  else if(k==='mini'){if(c<.5){rx=-.35*c/.5}else{const q=Math.sin((c-.5)/.5*PI);rx=.6*q;lu=.45*q;dy=.25*q}} /* hantam ganda */
+  else{if(c<.55){const q=c/.55;dy=.5*q;rx=-.4*q;sy=1+.08*q}else{const q=(c-.55)/.45;dy=.5*(1-q)*(1-q);rx=.55*Math.sin(q*PI);lu=.4*Math.sin(q*PI);if(q<.25){sy=.85;sx=1.12}}} /* bos: angkat badan lalu banting */
+  const L=lu*(.4+s);m.position.x=fx*L;m.position.z=fz*L;m.position.y=py+dy*(.5+s);m.rotation.x=rx;m.rotation.z=rz;m.scale.x*=sx;m.scale.y*=sy;m.scale.z*=sx;
+  const hitAt=k==='tank'?.8:k==='mini'?.75:k==='boss'?.6:k==='hop'?.9:.5;
+  if((t0%p)/p<hitAt&&c>=hitAt){const hx=e.x+fx*(s+.35),hz=e.z+fz*(s+.35);spark(hx,.35,hz,KINDS[k].color,k==='boss'||k==='mini'?8:3,{speed:1.8,up:2,size:.06});
+    if(k==='boss'||k==='mini'||k==='tank'||k==='hop')ring(hx,hz,.15,k==='boss'?1.5:k==='mini'?1.1:.7,0xf3ead7,.35);if(k==='boss')shake(.12)}
+}
+function monAtkEnd(e){e.ap=0;const m=e.model;m.rotation.x=0;m.rotation.z=0;m.position.x=0;m.position.z=0}
+/* ---------- animasi serang unik: pet ---------- */
+function petPose(A,P,hop,ry,zz){
+  const g=A.g,l=A.lg,p=1-l,PI=Math.PI,s=Math.sin(p*PI);let f=0,y=0,rx=0,rz=0,sd=0;
+  if(l>0&&!zz)switch(P.id){
+    case'kudanil':f=.2*s;y=.4*s;rx=.25*Math.cos(p*PI);break;                                  /* lompat hempas badan */
+    case'kura':f=.5*s;rx=.5*s;break;                                                          /* meluncur menanduk dengan tempurung */
+    case'elang':f=.5*s;y=-.45*s;rx=.7*s;break;                                                /* menukik */
+    case'kelelawar':f=.4*s;y=-.3*s;rz=Math.sin(p*PI*2)*.6;break;                              /* sambar sambil berguling */
+    case'kijang':if(p<.25){f=-.15*p/.25;rx=-.2*p/.25}else{const q=Math.sin((p-.25)/.75*PI);f=-.15+.6*q;rx=-.2+.8*q}break; /* mundur lalu seruduk tanduk */
+    case'buaya':f=.3*s;rz=p*PI*2;break;                                                       /* gigit sambil berputar */
+    case'badak':f=.75*s;rx=.25*s;break;                                                       /* seruduk jauh */
+    case'anjing':f=.3*Math.abs(Math.sin(p*PI*2));rz=.2*Math.sin(p*PI*4);break;                /* gigit dua kali */
+    case'harimau':f=.6*s;y=.5*s;rx=-.45*Math.cos(p*PI);break;                                 /* terkam */
+    case'kalajengking':f=.15*s;y=.15*s;rx=.6*s;break;                                         /* sengat ekor ke depan */
+    case'komodo':f=.38*s;sd=.22*Math.sin(p*PI*2);break;                                       /* gigit sambil mengibas */
+    case'serigala':f=.85*s;rz=.3*s;break;                                                     /* tebas lari menembus */
+    case'naga':f=-.12*s;y=.18*s;rx=-.4*s;break;                                               /* mendongak sembur api */
+    default:f=l*.25;y=l*.1}
+  g.rotation.order='YXZ';g.position.set(A.x+Math.sin(ry)*f+Math.cos(ry)*sd,hop+y,A.z+Math.cos(ry)*f-Math.sin(ry)*sd);g.rotation.x=rx;g.rotation.z=zz?1.35:rz}
+function petFx(P,A,b){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),id=P.id,y0=(P.fly?.8:.4)*A.g.scale.y;
+  if(id==='kudanil')ring(b.x,b.z,.2,1.1,P.c2,.4);
+  else if(id==='kura')spark(b.x,b.cy,b.z,0x8fd8ff,6,{speed:1.6,up:1.5,size:.07});
+  else if(id==='elang')spark(b.x,b.cy+.3,b.z,0xffffff,7,{speed:2.5,up:2.5,size:.06});
+  else if(id==='kelelawar')spark(b.x,b.cy,b.z,0xa35fe0,6,{speed:1.6,up:1.4,size:.07});
+  else if(id==='kijang')ring(b.x,b.z,.1,.6,P.c2,.3);
+  else if(id==='buaya')spark(b.x,b.cy,b.z,0xff5a4a,8,{speed:2.6,up:2,size:.07});
+  else if(id==='badak'){ring(b.x,b.z,.15,.9,0xf3ead7,.35);spark(A.x,.15,A.z,0xc9a15c,6,{speed:2,up:1.5,size:.08})}
+  else if(id==='anjing')spark(b.x,b.cy,b.z,0xfff1d6,3,{speed:2,size:.06});
+  else if(id==='harimau')for(let i=-1;i<2;i++)bolt(V(b.x-.28,b.cy+.3+i*.13,b.z+i*.05),V(b.x+.28,b.cy-.12+i*.13,b.z+i*.05),0xffffff,.035,.16);
+  else if(id==='kalajengking'){bolt(V(A.x,y0+.5,A.z),V(b.x,b.cy,b.z),0xb04fe0,.03,.14);spark(b.x,b.cy,b.z,0xb04fe0,5,{speed:1.4,up:1.2,size:.07})}
+  else if(id==='komodo')spark(b.x,b.cy,b.z,0x9ad84a,7,{speed:1.8,up:1.6,size:.07});
+  else if(id==='serigala')bolt(V(b.x-.35,b.cy+.25,b.z),V(b.x+.35,b.cy-.15,b.z),0xdfe6ec,.05,.16);
+  else if(id==='naga'){bolt(V(A.x,y0+.2,A.z),V(b.x,b.cy,b.z),0xff7a1a,.08,.2);spark(b.x,b.cy,b.z,0xffb02a,9,{speed:2.2,up:2.6,size:.09})}
+}
 function mkPetHouse(){
   const e=SAMP[NS],p=SAMP[Math.max(0,NS-10)];let dx=e.x-p.x,dz=e.z-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   let bx=e.x+dx*2,bz=e.z+dz*2,best=-1;for(const a of[0,.7,-.7,1.4,-1.4,2.1,-2.1]){const c=Math.cos(a),s2=Math.sin(a),x=e.x+(dx*c-dz*s2)*2,z=e.z+(dx*s2+dz*c)*2,sc=Math.min(pathDist(x,z),1.6)-(TREES.some(t=>t.lake&&Math.hypot(t.x-x,t.z-z)<1.5)||pads.some(o=>Math.hypot(o.x-x,o.z-z)<1)?3:0)-(Math.abs(x)>4.6?2:0)-(Math.abs(z)>11.5?2:0)-Math.abs(a)*.1;if(sc>best){best=sc;bx=x;bz=z}}
@@ -1716,10 +1773,10 @@ function petCast(K,b,A){
 }
 function updatePet(dt){for(let i=0;i<ACT.length;i++)updAct(ACT[i],dt)}
 function updAct(A,dt){
-  const P=A.def,g=A.g,gd=A.guard,e0=SAMP[NS],cx=gd?e0.x:GD.x,cz=gd?e0.z:GD.z;A.t+=dt;A.cd-=dt;for(let i=0;i<A.sc.length;i++)A.sc[i]-=dt;A.lg=Math.max(0,A.lg-dt*4);
+  const P=A.def,g=A.g,gd=A.guard,e0=SAMP[NS],cx=gd?e0.x:GD.x,cz=gd?e0.z:GD.z;A.t+=dt;A.cd-=dt;for(let i=0;i<A.sc.length;i++)A.sc[i]-=dt;A.lg=Math.max(0,A.lg-dt*3);
   A.max=petHp(P);if(A.hp>A.max)A.hp=A.max;let b=null,bd=gd?3.6*3.6:4.2*4.2,din=0;const rs=A.rest>0;
   for(const e of enemies){if(e.dead)continue;
-    if(!rs&&(!P.fly||e.fly||e.big)&&Math.hypot(e.x-A.x,e.z-A.z)<.55+e.size)din+=e.size*8*(e.big?3:1)*(1+S.wave*.08)*CHM(1.3,1.7)*wxDmg();
+    if(!rs&&(!P.fly||e.fly||e.big)&&Math.hypot(e.x-A.x,e.z-A.z)<.55+e.size){e.atk=.15;din+=e.size*8*(e.big?3:1)*(1+S.wave*.08)*CHM(1.3,1.7)*wxDmg()}
     if(rs||(e.fly&&!P.fly)||(!gd&&GD.st))continue;const q=(e.x-cx)*(e.x-cx)+(e.z-cz)*(e.z-cz);if(q<bd){bd=q;b=e}}
   if(rs){A.rest-=dt;A.hp=A.max*(1-Math.max(0,A.rest)/A.rt);if(R()<dt*.5)floatText(A.x,1,A.z,'Zzz','#bfe3ff');
     if(A.rest<=0){A.hp=A.max;A.nh=0;floatText(A.x,1.2,A.z,'Pulih!','#9dff7a');spark(A.x,.5,A.z,0x9dff7a,14,{speed:2,up:3});ring(A.x,A.z,.2,1,0x9dff7a,.5);beep(700,.12,'triangle',.05,200)}}
@@ -1734,9 +1791,9 @@ function updAct(A,dt){
     else if(A.cd<=0){A.cd=P.cd*wxAtk();A.lg=1;let d=petDmg(P);const H=P.hit;
       if(P.crit&&R()<P.crit){d*=3;floatText(b.x,b.size*2+.3,b.z,'Kritis!','#ff8a3c')}
       if(H&&H.sl)slow(b,H.sl[0],H.sl[1]);if(H&&H.po){b.pT=4;b.pD=Math.max(b.pD||0,d*H.po)}
-      spark(b.x,b.cy,b.z,P.c2,5,{speed:2,size:.07});damage(b,d);petXp(2+(b.dead?b.rw/3:0),A)}}
+      spark(b.x,b.cy,b.z,P.c2,3,{speed:2,size:.07});petFx(P,A,b);damage(b,d);petXp(2+(b.dead?b.rw/3:0),A)}}
   const U=A.g.userData,zz=A.rest>0,hop=zz?.12:P.fly?.7+Math.sin(A.t*3)*.08:mv?Math.abs(Math.sin(A.t*11))*.12:0,ry=A.g.rotation.y;
-  A.g.position.set(A.x+Math.sin(ry)*A.lg*.25,hop+A.lg*.1,A.z+Math.cos(ry)*A.lg*.25);A.g.rotation.z=zz?1.35:0;
+  petPose(A,P,hop,ry,zz);
   {const show=zz||A.hp<A.max-.5;A.bar.visible=show;if(show){A.bar.position.set(A.x,(zz?.75:A.g.position.y+.95*A.g.scale.y),A.z);A.fg.scale.x=.6*Math.max(.02,A.hp/A.max);A.fg.material.color.setHex(zz?0x6fb8ff:A.hp<A.max*.35?0xff5a5a:0x7ed957)}}
   if(U.wings)U.wings.forEach((w,i)=>w.rotation.z=zz?0:(i?1:-1)*Math.sin(A.t*14)*.6);else if(U.tail)U.tail.rotation.z=zz?0:Math.sin(A.t*9)*.5;
   if(U.aura){U.aura.visible=!zz;U.aura.rotation.z=A.t*1.5;U.aura.material.opacity=.45+Math.sin(A.t*4)*.25;U.aura.position.y=(.03-A.g.position.y)/A.g.scale.y+.03}
@@ -2547,7 +2604,7 @@ function update(dt){
     const f=e.slowT>0?1-e.slowF:1;let mv=1,jy=0;
     if(e.kind==='hop'){e.hopT=(e.hopT+dt*f)%.7;if(e.hopT<.4){mv=1.75;jy=Math.sin(e.hopT/.4*Math.PI)*.6}else mv=0}
     if(c3)sandSkill(e,dt);if(e.em>0){e.em-=dt;mv=0;jy=0}
-    if(e.br&&e.d>=e.br.J)e.br=null;if(!e.fly&&!(c3&&e.kind==='hop'))for(const fc of FENCES){if(e.br&&fc.d<e.br.J)continue;const gap=fc.d-e.d;if(gap>0&&gap<.45+e.size*.3){mv=0;jy=0;fc.hp-=e.size*30*(e.big?3:1)*(1+S.wave*.1)*wxFence()*wxDmg()*CHM(1.5,2.2)*dt;
+    if(e.br&&e.d>=e.br.J)e.br=null;if(!e.fly&&!(c3&&e.kind==='hop'))for(const fc of FENCES){if(e.br&&fc.d<e.br.J)continue;const gap=fc.d-e.d;if(gap>0&&gap<.45+e.size*.3){mv=0;jy=0;e.atk=.15;fc.hp-=e.size*30*(e.big?3:1)*(1+S.wave*.1)*wxFence()*wxDmg()*CHM(1.5,2.2)*dt;
       if(R()<dt*5)spark(fc.x,.4,fc.z,0xc9a15c,1,{speed:1.5,up:2,size:.06});break}}
     e.d+=e.sp*f*e.buff*mv*wxSp()*dt;
     if(e.d>=PLEN){scene.remove(e.root);enemies.splice(i,1);S.lives-=e.big||1;shake(.3);beep(160,.25,'sawtooth',.06,-80);hud();
@@ -2560,6 +2617,7 @@ function update(dt){
     else if(e.kind==='hop'){py=jy;hop=mv?1:.1}
     e.model.position.y=py;e.cy=e.size+py;
     e.model.scale.set(1+(1-hop)*.08,1-(1-hop)*.1,1+(1-hop)*.08);
+    if(e.atk>0){e.atk-=dt;monAtk(e,dt,py)}else if(e.ap)monAtkEnd(e);
     if(e.hit>0){e.hit-=dt;e.mat.emissive.setHex(0xffffff)}else e.mat.emissive.setHex(e.slowT>0?0x1b4f9c:e.buff>1?0x8a4300:0x000000);
     const r=clamp(e.hp/e.max,0,1);e.fg.scale.x=e.bw*r;e.fg.material.color.setHex(r>.5?0x6fe05a:r>.25?0xffc93c:0xe8456b);
   }
@@ -2741,7 +2799,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
