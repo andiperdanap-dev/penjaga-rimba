@@ -1249,7 +1249,7 @@ function shoot(from,target,o){
 function fire(t,target,alt){
   const ty=alt||t.type,T=TYPES[ty],st=t.stage,crit=R()<bonus(t,'boots')+wear('sepatu'),dmg=Math.round(T.dmg[st]*(1+bonus(t,'senjata')+setBonus(t)+wear('baju'))*(crit?2:1)),hp=headPos(t),px=t.pad.x,pz=t.pad.z,range=rangeOf(t);
   if(crit)floatText(px,1.7*t.baseScale,pz,'Kritis!','#e8456b');
-  t.kick=1;if(!alt)t.count++;
+  t.kick=1;if(!alt)t.count++;heroFx(t);
   const special=!alt&&st>=2&&t.count%5===0;
   if(special&&t.type2){fusionUlt(t,target,dmg);return}
   if(ty==='fire'){
@@ -1731,6 +1731,23 @@ function petFx(P,A,b){
   else if(id==='serigala')bolt(V(b.x-.35,b.cy+.25,b.z),V(b.x+.35,b.cy-.15,b.z),0xdfe6ec,.05,.16);
   else if(id==='naga'){bolt(V(A.x,y0+.2,A.z),V(b.x,b.cy,b.z),0xff7a1a,.08,.2);spark(b.x,b.cy,b.z,0xffb02a,9,{speed:2.2,up:2.6,size:.09})}
 }
+/* ---------- animasi serang unik: hero ---------- */
+const HKD={leaf:6,water:3.5,fire:3,elec:4};
+function heroPose(t,ud,st,bob){
+  const k=t.kick,p=1-k,s=Math.sin(p*Math.PI),b=ud.body,h=ud.head,a=1+st*.15,ty=t.type;
+  let y=Math.max(0,bob)*.05*(1+st),sx=1,sy=1+bob*.02,rx=0,ry=0,rz=0,px=0,hx=0,hs=1;
+  if(k>0){
+    if(ty==='leaf'){ry=(t.count%2?1:-1)*.55*k*a;y+=.06*k;hx=.25*k;sx=1+.06*k;sy-=.08*k}        /* Daun: kibas badan kiri-kanan bergantian */
+    else if(ty==='water'){rx=-.38*k*a;hs=1+.22*k;sx=1+.1*k;sy-=.1*k;y+=.04*k}                   /* Air: kepala menggembung lalu menyembur, badan terdorong ke belakang */
+    else if(ty==='fire'){y+=.32*s*a;hx=-.5*k;hs=1+.12*k;if(p>.8){sx=1.16;sy-=.16}}             /* Api: melompat sambil mendongak meraung, mendarat memipih */
+    else{px=Math.sin(S.time*90)*.05*k;rz=Math.sin(S.time*70)*.16*k*a;sy+=.2*k;sx=1-.08*k;hx=.15*k}} /* Listrik: bergetar kesetrum dan memanjang */
+  b.position.y=y;b.position.x=px;b.scale.set(sx,sy,sx);b.rotation.set(rx,ry,rz);h.rotation.z=Math.sin(S.time*1.7+t.phase)*.07;h.rotation.x=hx;h.scale.setScalar(hs)}
+function heroFx(t){
+  const x=t.pad.x,z=t.pad.z,T=TYPES[t.type],hy=.09+1.1*t.baseScale;
+  if(t.type==='leaf')spark(x,hy*.7,z,R()<.5?T.color:T.accent,2,{speed:1.6,up:1.2,life:.45,size:.07});
+  else if(t.type==='water'){ring(x,z,.15,.6,T.accent,.3);spark(x,hy,z,T.accent,3,{speed:1.2,up:1.6,life:.4,size:.06})}
+  else if(t.type==='fire')spark(x,hy,z,R()<.5?0xff8a3c:0xffd23c,6,{speed:1.4,up:3,grav:-1,life:.5,size:.08});
+  else spark(x,hy,z,T.accent,5,{speed:3,up:.6,grav:0,life:.22,size:.06})}
 function mkPetHouse(){
   const e=SAMP[NS],p=SAMP[Math.max(0,NS-10)];let dx=e.x-p.x,dz=e.z-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   let bx=e.x+dx*2,bz=e.z+dz*2,best=-1;for(const a of[0,.7,-.7,1.4,-1.4,2.1,-2.1]){const c=Math.cos(a),s2=Math.sin(a),x=e.x+(dx*c-dz*s2)*2,z=e.z+(dx*s2+dz*c)*2,sc=Math.min(pathDist(x,z),1.6)-(TREES.some(t=>t.lake&&Math.hypot(t.x-x,t.z-z)<1.5)||pads.some(o=>Math.hypot(o.x-x,o.z-z)<1)?3:0)-(Math.abs(x)>4.6?2:0)-(Math.abs(z)>11.5?2:0)-Math.abs(a)*.1;if(sc>best){best=sc;bx=x;bz=z}}
@@ -2629,11 +2646,9 @@ function update(dt){
       A.mats.forEach(m=>{m.emissive.setRGB(p,p,p);m.emissiveIntensity=1});
       if(R()<dt*40){const a=R()*TAU,rr=1.3*(1-p*.6);spark(t.pad.x+Math.cos(a)*rr,.1+R()*.3,t.pad.z+Math.sin(a)*rr,R()<.5?T.accent:0xffffff,1,{speed:.3,up:3.6,grav:-1,life:.5,size:.09})}
       if(p>=1)finishEvo(t);continue}
-    t.kick=Math.max(0,t.kick-dt*5);
+    t.kick=Math.max(0,t.kick-dt*(HKD[t.type]||5));
     const bob=Math.sin(S.time*(3+st)+t.phase);
-    ud.body.position.y=Math.max(0,bob)*.05*(1+st)+t.kick*.12;
-    ud.body.scale.set(1+t.kick*.14,1-t.kick*.16+bob*.02,1+t.kick*.14);
-    ud.head.rotation.z=Math.sin(S.time*1.7+t.phase)*.07;
+    heroPose(t,ud,st,bob);
     A.flames.forEach((f,i)=>{const k=1+Math.sin(S.time*17+i*2.1)*.16;f.scale.y=(f.userData.h||(f.userData.h=f.scale.y))*k});
     A.spins.forEach(s=>{s.rotation.y+=dt*s.userData.v});
     A.wings.forEach(w=>{w.rotation.z=w.userData.s*(.25+Math.sin(S.time*9)*.45)});
