@@ -11,7 +11,7 @@
 <meta name="description" content="Penjaga Rimba: jaga telur dari serbuan monster. Game tower defense 3D untuk HP.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>[hidden]{display:none!important}html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#143a26;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}</style>
 </head>
 <body>
@@ -56,6 +56,8 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .hset{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;z-index:3}
 .hset .icon-btn{width:38px;height:38px}.hset .icon-btn svg{width:20px;height:20px}
 .hset [data-set=mus].on .x,.hset [data-set=snd]:not(.on) .w{display:none}
+.hset.l{right:auto;left:10px}
+.pwab{text-align:left;background:#fff;border:2.5px solid var(--tinta);border-radius:14px;padding:10px 12px;margin-top:10px}.pwab b{font:800 15px var(--font-display);color:var(--lumut)}.pwab ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5;font-weight:700}.pwab u{text-decoration:none;font-weight:800;color:#b25a00}
 
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;
   padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
@@ -2383,6 +2385,19 @@ function kolSnap(key,sz){const id=key+':'+sz;
   const c=document.createElement('canvas');c.width=c.height=sz;c.getContext('2d').drawImage(KTH[id],0,0);return c}
 const hsetHTML=()=>'<div class="hset"><button class="icon-btn'+(musicOn?' on':'')+'" data-set="mus" aria-label="Musik hidup/mati" aria-pressed="'+musicOn+'"><svg viewBox="0 0 24 24"><path d="M9 17V5l10-2v12" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="3" fill="#2c2118"/><circle cx="16.5" cy="15.5" r="3" fill="#2c2118"/><path class="x" d="M3 3l18 18" stroke="#e8456b" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="icon-btn'+(soundOn?' on':'')+'" data-set="snd" aria-label="Efek suara hidup/mati" aria-pressed="'+soundOn+'"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2c2118"/><path class="w" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#2c2118" stroke-width="2" stroke-linecap="round"/></svg></button></div>';
 function hsetSync(){document.querySelectorAll('.hset [data-set]').forEach(b=>{const on=b.dataset.set==='mus'?musicOn:soundOn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+/* ---------- pasang sebagai aplikasi (PWA) ---------- */
+const PWA={ev:null,ok:!!document.querySelector('link[rel=manifest]'),ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  sa:()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e});
+addEventListener('appinstalled',()=>{PWA.ev=null;PWA.done=true;const b=document.querySelector('.hset.l');if(b)b.remove()});
+const pwaHTML=()=>!PWA.ok||PWA.done||PWA.sa()?'':'<div class="hset l"><button class="icon-btn" data-pwa="1" aria-label="Pasang sebagai aplikasi di HP"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="#2c2118" stroke-width="2.2"/><path d="M12 7v7m-3-3l3 3 3-3" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18h4" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>';
+function pwaAct(){
+  if(PWA.ev){const e=PWA.ev;PWA.ev=null;try{e.prompt();if(e.userChoice)e.userChoice.then(r=>{if(r&&r.outcome==='accepted')PWA.done=true},()=>{})}catch(er){showPwa()}return}
+  showPwa()}
+function showPwa(){const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');
+  const ip='<div class="pwab"><b>iPhone / iPad</b><ol><li>Buka halaman ini di <u>Safari</u>.</li><li>Ketuk tombol <u>Bagikan</u> (kotak dengan panah ke atas).</li><li>Pilih <u>Tambah ke Layar Utama</u>, lalu <u>Tambah</u>.</li></ol></div>',
+    an='<div class="pwab"><b>Android</b><ol><li>Buka halaman ini di <u>Chrome</u>.</li><li>Ketuk menu <u>⋮</u> di kanan atas.</li><li>Pilih <u>Instal aplikasi</u> atau <u>Tambahkan ke layar utama</u>.</li></ol></div>';
+  M.innerHTML='<h1>Pasang di HP</h1><p class="wnow">Pasang Penjaga Rimba sebagai aplikasi supaya ikonnya muncul di layar utama dan game terbuka layar penuh.</p>'+(PWA.ios?ip+an:an+ip)+'<button class="btn main" data-back="1" style="margin-top:12px">Kembali</button>';M.scrollTop=0}
 function kolHome(){const A=kolAll(),n=kolNew(A);return '<div class="hakun hkol"><span><b>Koleksi kartu</b>'+kolSeen(A)+'/'+A.length+' kartu ditemukan'+(n?' · <u>'+n+' baru</u>':'')+'</span><button data-kol="m">Buka</button></div>'}
 function showKoleksi(tab){const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');const L=kolList(tab);
   let h='<h1>Koleksi</h1><p class="wnow">Kartu muncul setelah kamu melawan monster atau memakai hero dan menara. Membuka kartu baru memberi 20 uang dan peluang kecil mendapat barang Rumah Penjaga.</p><div class="ktabs">'
@@ -2432,7 +2447,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
   if(!GD.kol){GD.kol={s:{},o:{}};if(GD.prog>0||GD.lv>1){for(const c of[1,2,3])if(MAPS.findIndex(m=>(m.ch||1)===c)<GD.prog||(c===1&&GD.lv>1))for(const k in KINDS)GD.kol.s['m'+c+k]=1;for(const t of ORDER)for(let i=0;i<3;i++)GD.kol.s['h'+t+i]=1;saveGD()}}
   const home=title==='Penjaga Rimba',M=$('modal');M.className='modal home';$('overlay').classList.add('homebg');
   let f='<div class="flies">';for(let i=0;i<10;i++)f+='<i style="left:'+(6+i*9.3)+'%;top:'+(12+(i*37)%70)+'%;animation-delay:-'+(i*1.3)+'s;animation-duration:'+(6+i%4*1.5)+'s"></i>';
-  M.innerHTML=f+'</div>'+hsetHTML()+'<div class="logo">'+EMBLEM+'<small>Penjaga</small><b>Rimba</b></div>'
+  M.innerHTML=f+'</div>'+pwaHTML()+hsetHTML()+'<div class="logo">'+EMBLEM+'<small>Penjaga</small><b>Rimba</b></div>'
     +(home?'':'<div class="res" style="background:'+(color||'var(--lumut)')+'">'+title+'</div>')
     +'<p class="lead">'+(home?'Jaga telur dari serbuan monster. Pilih peta untuk mulai.':text)+'</p>'+(extra||'')
     +'<div class="hprof"><div class="hgd" data-ward="1" role="button" tabindex="0"><div class="pt" id="gdpt"></div><div class="gi"><small>Penjaga</small><b>Level '+GD.lv+'</b><div class="xpb"><i style="width:'+Math.min(100,Math.round(GD.xp/xpNeed(GD.lv)*100))+'%"></i></div><em>EXP '+GD.xp+' / '+xpNeed(GD.lv)+'</em>'
@@ -2500,7 +2515,7 @@ $('seachip').addEventListener('click',()=>banner('Musim '+SEA(WX.sea).n,SEA(WX.s
 $('speed').addEventListener('click',()=>{S.speed=S.speed%3+1;$('speed').textContent='x'+S.speed});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;$('sndw').style.display=soundOn?'':'none';hsetSync();if(soundOn)beep(660,.08,'sine',.12)});
 $('mus').addEventListener('click',()=>{musicOn=!musicOn;$('musx').style.display=musicOn?'none':'';if(MG)MG.gain.value=musicOn?.6:0;if(musicOn)startMusic();hsetSync()});
-$('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.set){$(b.dataset.set).click();return}if(b.dataset.akun){akunAct(b.dataset.akun);return}if(b.dataset.kol){showKoleksi(b.dataset.kol);return}if(b.dataset.kc){showKartu(b.dataset.kc);return}if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
+$('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.pwa){pwaAct();return}if(b.dataset.set){$(b.dataset.set).click();return}if(b.dataset.akun){akunAct(b.dataset.akun);return}if(b.dataset.kol){showKoleksi(b.dataset.kol);return}if(b.dataset.kc){showKartu(b.dataset.kc);return}if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
 $('bag').addEventListener('click',()=>{S.bag=!(S.bag&&!S.sel);S.fsel=null;S.stsel=null;S.sel=null;S.slot=null;S.gd=false;S.fmode=false;sheet()});
 $('gdchip').addEventListener('click',()=>{if(S.over)return;S.wmode=false;S.fsel=null;S.stsel=null;S.sel=null;S.bag=false;S.slot=null;S.fmode=false;S.gd=!S.gd;sheet()});
 
@@ -2721,7 +2736,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
