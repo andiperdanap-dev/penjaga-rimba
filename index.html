@@ -264,6 +264,18 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 /* tampilan HP: HUD tidak tembus di balik menu awal, kartu profil lega */
 #game:has(>.overlay.homebg:not([hidden]))>:is(.hud,.chip,.dock,.toasts){visibility:hidden}
 @media (max-width:430px){.hprof{grid-template-columns:1fr}.hmoney{flex-direction:row;gap:10px;padding:7px 14px}.hmoney svg{width:32px;height:32px}.hmoney b{font-size:26px}}
+.fusebar{display:flex;align-items:center;gap:10px}.fusebar span{flex:1;font-size:12.5px;font-weight:800;line-height:1.3}.fusebar b{display:block;font-family:var(--font-display);font-size:15px}.fusebar .btn{flex:none;font-size:15px;padding:6px 14px}
+/* akun */
+.hakun{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;padding:8px 8px 8px 14px;border:3px solid var(--tinta);border-radius:18px;box-shadow:0 5px 0 var(--tinta);background:var(--kertas);color:var(--tinta);text-align:left}
+.hakun span{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.3}.hakun span b{display:block;font-family:var(--font-display);font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.hakun button,.fakun button{font:800 14px var(--font-display);border:2.5px solid var(--tinta);border-radius:12px;padding:7px 14px;background:var(--emas);color:var(--tinta);box-shadow:0 3px 0 var(--tinta);cursor:pointer}
+.hakun button.sec,.fakun button.sec{background:#fff}
+.fakun{margin:6px 0 0;padding:16px;border:3px solid var(--tinta);border-radius:22px;box-shadow:0 6px 0 var(--tinta);background:var(--kertas);color:var(--tinta);text-align:left}
+.fakun h2{margin:0 0 4px;font:800 24px/1.1 var(--font-display)}.fakun p{margin:0 0 12px;font-size:13px;line-height:1.4;font-weight:700;color:var(--tinta-pudar)}
+.fakun label{display:block;font-size:12px;font-weight:800;margin:10px 0 4px}
+.fakun input{box-sizing:border-box;width:100%;font:800 16px Nunito,system-ui,sans-serif;padding:10px 12px;border:2.5px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta)}
+.fakun .row{display:flex;gap:8px;margin-top:14px}.fakun .row button{flex:1;padding:10px 6px;font-size:16px}
+.fakun .err{min-height:18px;margin-top:10px;font-size:13px;font-weight:800;color:var(--beri)}
 /* adegan pembuka */
 .cine>*:not(canvas):not(#intro):not(.flash){visibility:hidden!important}
 #intro{position:absolute;inset:0;z-index:60;overflow:hidden;font-family:var(--font-display);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .6s}
@@ -377,22 +389,22 @@ function blob(r,parent){const s=new THREE.Mesh(G.disc,shadowMat);s.rotation.x=-M
 /* ---------- peta ---------- */
 const P0=[0xa9834d,0xe6cb92,0xcdb07a];
 const MAPS=[
-  {name:'Hutan',desc:'Jalur panjang berkelok',lvl:1,hpm:1.25,clear:0x2f7a37,g:['#5cab45','#66b54c','#54a23f','#6dbb52','#4f9b3c'],path:P0,
+  {name:'Hutan',desc:'Jalur panjang berkelok',lvl:1,hpm:1.15,clear:0x2f7a37,g:['#5cab45','#66b54c','#54a23f','#6dbb52','#4f9b3c'],path:P0,
     wp:[[-2.6,-12.6],[-2.9,-9.6],[.4,-8.4],[3.1,-7.2],[3.2,-4.3],[0,-3.5],[-3.2,-2.7],[-3.2,.4],[0,1.2],[3.2,2],[3.2,5],[0,5.8],[-3.1,6.6],[-3,9.6],[.3,10.4],[2.4,11.6]],
     trees:230,outer:240,pine:.55,palm:0,hsl:[.27,.1,.5,.27,.14],rocks:24,flowers:70,cave:true},
-  {name:'Gunung',desc:'Jalan pendek, 3 pintu masuk',lvl:6,hpm:1.9,clear:0x6d7069,g:['#8f9288','#9a9d93','#84877d','#a5a79c','#7b7e75'],path:[0x5f5a52,0xb7b0a0,0x9a9486],
+  {name:'Gunung',desc:'Jalan pendek, 3 pintu masuk',lvl:6,hpm:1.7,clear:0x6d7069,g:['#8f9288','#9a9d93','#84877d','#a5a79c','#7b7e75'],path:[0x5f5a52,0xb7b0a0,0x9a9486],
     wp:[[0,-12.6],[0,-10],[-2,-8],[-2.5,-5],[0,-3],[2.5,-1],[2.5,2],[0,4],[-2,6],[-1.6,9],[0,11]],br:[[[-5.6,-.4],[-3.4,-.8],[-1.6,-1.8],[0,-3]],[[5.6,6.6],[3.6,6],[1.6,5],[0,4]]],
     trees:120,outer:140,pine:1,palm:0,hsl:[.3,.08,.35,.2,.1],rocks:75,flowers:10,snow:28,cave:true},
-  {name:'Lembah',desc:'Kelokan lebar, jalan lebih pendek',lvl:2,hpm:1.5,clear:0x4f9a3a,g:['#7cc653','#88d05c','#72bd4b','#93d868','#69b344'],path:P0,
+  {name:'Lembah',desc:'Kelokan lebar, jalan lebih pendek',lvl:2,hpm:1.35,clear:0x4f9a3a,g:['#7cc653','#88d05c','#72bd4b','#93d868','#69b344'],path:P0,
     wp:[[0,-12.6],[0,-10],[-3.2,-8],[-3.2,-4.5],[0,-3],[3.2,-1.5],[3.2,2.5],[0,4],[-3.2,5.5],[-3.2,8.5],[0,10],[2.6,11.6]],
     trees:110,outer:160,pine:.12,palm:0,hsl:[.24,.1,.6,.34,.14],rocks:18,flowers:260,mounds:14,cave:true},
-  {name:'Rawa',desc:'Lorong tegak, 2 pintu masuk',lvl:4,hpm:1.5,clear:0x2e4526,g:['#4d6b3a','#567541','#445f33','#5d7a45','#3d5a30'],path:[0x5a4a30,0x9a8458,0x7d6a44],
+  {name:'Rawa',desc:'Lorong tegak, 2 pintu masuk',lvl:4,hpm:1.35,clear:0x2e4526,g:['#4d6b3a','#567541','#445f33','#5d7a45','#3d5a30'],path:[0x5a4a30,0x9a8458,0x7d6a44],
     wp:[[-3.2,-12.6],[-3.2,-9],[-3.3,4],[-2,6.6],[-.6,4],[-.4,-6],[1,-8.5],[2.6,-6.5],[3.2,-2],[3.2,6],[2,9.5],[.2,11.6]],br:[[[3.2,-12.6],[3.4,-10.4],[2.3,-9.2],[1,-8.5]]],
     trees:170,outer:200,pine:.08,palm:0,hsl:[.18,.1,.42,.19,.1],rocks:20,flowers:40,puddles:18,cave:true},
-  {name:'Laut',desc:'Dua pendaratan bertemu di tengah',lvl:5,hpm:1.8,clear:0x3fa7d6,g:['#ecd9a0','#f2e0ac','#e4cf93','#f6e7b8','#dcc688'],path:[0xb9955b,0xd9b877,0xc4a468],
+  {name:'Laut',desc:'Dua pendaratan bertemu di tengah',lvl:5,hpm:1.6,clear:0x3fa7d6,g:['#ecd9a0','#f2e0ac','#e4cf93','#f6e7b8','#dcc688'],path:[0xb9955b,0xd9b877,0xc4a468],
     wp:[[-2.6,-12.6],[-2.6,-9],[-3,-5],[-1,-2.5],[1.5,-2],[3.2,0],[3,3.5],[0,5],[-3,6.5],[-2.8,9.5],[0,10.6],[2.4,11.6]],br:[[[2.8,-12.6],[2.8,-9],[3.2,-6],[2.7,-3.6],[1.5,-2]]],
     trees:80,outer:110,pine:0,palm:1,hsl:[.27,.08,.55,.3,.12],rocks:30,flowers:60,sea:true,cave:false},
-  {name:'Sungai',desc:'Jalan melingkar ke sarang di tengah',lvl:3,hpm:1.7,clear:0x2f7a37,g:['#62b04a','#6cba52','#58a442','#74c259','#52a03f'],path:P0,
+  {name:'Sungai',desc:'Jalan melingkar ke sarang di tengah',lvl:3,hpm:1.5,clear:0x2f7a37,g:['#62b04a','#6cba52','#58a442','#74c259','#52a03f'],path:P0,
     wp:[[-3.2,-12.6],[-3.2,-9],[-3.3,0],[-3,8.2],[0,10],[3,8.2],[3.3,0],[3,-6.8],[.4,-8.6],[-1.1,-6.2],[-.9,-2],[0,2.6]],
     trees:190,outer:220,pine:.4,palm:0,hsl:[.27,.1,.5,.27,.14],rocks:30,flowers:80,river:true,cave:true},
   {ch:2,name:'Makam Sunyi',dead:.35,graves:24,desc:'Jalan pendek berkelok lebar',lvl:1,hpm:3,clear:0x2a2f3a,g:['#4a5060','#525868','#434958','#5a6070','#3d4352'],path:[0x3a3540,0x8a8494,0x6a6474],
@@ -992,6 +1004,7 @@ function sheet(){
         +'<div class="acts">'+evo+'<button class="btn danger" data-sell="1">Lepas · +'+Math.floor(t.spent*.6)+'</button></div></div>'+mid+gear+'<div class="hint">'+(setBonus(t)?'<b style="color:'+RAR[setRar(t)].css+'">Set lengkap '+RAR[setRar(t)].n+'</b>: +'+Math.round(setBonus(t)*100)+'% daya serang':'Bonus set 5 slot terisi: +15% / +25% / +40% daya serang')+'</div>';
     }
   }
+  if(p&&p.tower&&S.fuse===p)h='<div class="fusebar"><span><b>Pilih pasangan fusi</b>'+(towers.some(o=>fusable(p.tower,o))?'Ketuk hero yang berkilau kuning':'Belum ada hero tahap 3 lain yang beda elemen')+'</span><button class="btn" data-fuse="1">Batal</button></div>';
   h=planBtns(h);el.hidden=false;if(el._h!==h){el._h=h;el.innerHTML=h}
 }
 $('sheet').addEventListener('click',e=>{
@@ -1282,7 +1295,7 @@ const FENCES=[],ZERO=new THREE.Matrix4().makeScale(0,0,0);
 const FT=[{n:'Kayu lapuk',mul:1},{n:'Kayu kokoh',mul:1.8,cost:[40,0]},{n:'Beton lapuk',mul:3,cost:[30,40]},{n:'Beton kokoh',mul:5,cost:[30,60]}];
 GD.pets=[];GD.pet='';GD.plv={};GD.guard=[];
 try{const o=JSON.parse(localStorage.getItem('rimba-penjaga'));if(o&&o.lv>0){GD.lv=Math.min(GMAX,o.lv|0);GD.xp=GD.lv>=GMAX?0:o.xp|0;GD.money=o.money|0;if(Array.isArray(o.pets))GD.pets=o.pets.filter(i=>PETS.some(p=>p.id===i));GD.pet=GD.pets.includes(o.pet)?o.pet:'';if(Array.isArray(o.guard))GD.guard=o.guard.filter(i=>GD.pets.includes(i)&&i!==GD.pet).slice(0,3);if(o.plv)for(const i of GD.pets){const q=o.plv[i];if(q)GD.plv[i]=[clamp(q[0]|0,1,PMAX),Math.max(0,q[1]|0)]}if(o.own)WKEYS.forEach(k=>{GD.own[k]=clamp(o.own[k]|0,0,7);GD.has[k]=o.has?(o.has[k]|0)&254:(1<<(GD.own[k]+1))-2;if(GD.own[k])GD.has[k]|=1<<GD.own[k]});if(o.wh)WPK.forEach(k=>GD.wh[k]=(o.wh[k]|0)&254);if(WPN[o.wk]&&o.wi>0&&o.wi<8&&GD.wh[o.wk]>>(o.wi|0)&1){GD.wk=o.wk;GD.wi=o.wi|0}}}catch(e){}
-function saveGD(){try{localStorage.setItem('rimba-penjaga',JSON.stringify({lv:GD.lv,xp:GD.xp,money:GD.money,own:GD.own,has:GD.has,wk:GD.wk,wi:GD.wi,wh:GD.wh,pets:GD.pets,pet:GD.pet,plv:GD.plv,guard:GD.guard}))}catch(e){}}
+function saveGD(){try{localStorage.setItem('rimba-penjaga',JSON.stringify({lv:GD.lv,xp:GD.xp,money:GD.money,own:GD.own,has:GD.has,wk:GD.wk,wi:GD.wi,wh:GD.wh,pets:GD.pets,pet:GD.pet,plv:GD.plv,guard:GD.guard}))}catch(e){}try{akunDirty()}catch(e){}}
 const ROAD_W=30,NEST_W=60;const xpNeed=l=>Math.round(60*Math.pow(l,1.7)+40),fenceHp=()=>70+25*GD.lv,gdDmg=()=>Math.round((8+5*GD.lv)*(GD.wi&&WPN[GD.wk]?WPN[GD.wk].m*WP_M[GD.wi-1]:1));
 const CHM=(a,b)=>MAP.ch===3?b:MAP.ch===2?a:1;
 const hasLake=()=>MAP.lvl>3||MAP.ch>=2,wNeed=c=>!hasLake()?0:c[2]!=null?c[2]:c[1]?10:0;
@@ -1618,7 +1631,9 @@ function planStep(){
   if(!nearNode(k)||(!WH&&bagFull())||(WH&&whRoom(k)<=0)){const full=!WH&&bagFull(),wf=WH&&whRoom(k)<=0;GD.plan=null;GD.auto=null;say(wf?'Gudang penuh, rencana batal':full?'Tas penuh, bangun gudang dulu':'Bahan habis, rencana batal');hudGD();return true}
   if(GD.auto!==k){GD.auto=k;hudGD()}return false;
 }
+function freeStump(){let b=null,bd=1e9;for(const t of TREES){if(!t.gone||!t.stump||t.tower)continue;const d=Math.hypot(t.x-GD.x,t.z-GD.z);if(d<bd){bd=d;b=t}}return b}
 function gdAction(a){
+  if(a==='menaraGD'){const t=freeStump();if(!t)return;S.stsel=t;S.gd=false;a='menara'}
   if(a.indexOf('plan:')===0){const b=a.slice(5),c=planCost(b);
     if(c){const st={stsel:S.stsel,fsel:S.fsel,wp:S.wp,fd:S.fd,wm:S.wmode,fm:S.fmode};
       GD.plan={c,tree:b==='menara'?st.stsel:null,go(){S.stsel=st.stsel;S.fsel=st.fsel;S.wp=st.wp;S.fd=st.fd;S.wmode=st.wm;S.fmode=st.fm;gdAction(b)}};
@@ -1954,7 +1969,7 @@ function gdSheet(){
   h+='</div></div>';
   if(S.wmode&&!WH)return h+'<div class="skill"><b>Letak gudang</b><br>Lingkaran hijau adalah tempat yang bisa dipakai ('+WSPOT.length+' tempat). Ketuk salah satu untuk memindahkan bayangan gudang, lalu tekan Bangun di sini. Penjaga akan berjalan ke sana dan membangun 8 detik.</div>';
   if(S.fmode)return h+'<div class="skill"><b>Letak pagar</b><br>Bayangan biru dengan panah merah di jalan adalah letak persisnya. Ketuk atau geser di jalan untuk memindahkannya, lalu tekan Pasang di sini. Titik hijau di jalan = bisa dipasang, titik merah = tidak bisa (terlalu dekat gua, sarang, atau pagar lain).</div>';
-  return h+wearRow()+'<div class="opts"><button class="opt'+(GD.auto==='wood'?' on':'')+'" data-gd="autoW">Auto kayu'+(GD.auto==='wood'?' · aktif':'')+'</button><button class="opt'+(GD.auto==='stone'?' on':'')+'" data-gd="autoS">Auto batu'+(GD.auto==='stone'?' · aktif':'')+'</button>'+(hasLake()?'<button class="opt'+(GD.auto==='water'?' on':'')+'" data-gd="autoA"'+(WH?'':' disabled')+'>Auto air'+(WH?GD.auto==='water'?' · aktif':'':' · butuh gudang')+'</button>':'')+(WH?'<button class="opt" data-gd="drop"'+(GD.carry?'':' disabled')+'>Simpan ke gudang</button>'+(WH.lv<4?'<button class="opt" data-gd="whup"'+(canPay(WHUP[WH.lv-1])?'':' disabled')+'>Upgrade gudang (tas '+(bagCap()+4)+') · '+costTxt(WHUP[WH.lv-1])+'</button>':'<button class="opt" disabled>Gudang maksimal</button>'):'<button class="opt" data-gd="gudang">Bangun gudang · '+WHCOST+' kayu</button>')+'</div>'
+  return h+wearRow()+'<div class="opts"><button class="opt" data-gd="menaraGD"'+(freeStump()&&MENARA.length<3&&canPay(MCOST)?'':' disabled')+'>'+(MENARA.length>=3?'Menara maksimal (3)':freeStump()?'Bangun menara · '+costTxt(MCOST):'Menara · tebang pohon dulu')+'</button><button class="opt'+(GD.auto==='wood'?' on':'')+'" data-gd="autoW">Auto kayu'+(GD.auto==='wood'?' · aktif':'')+'</button><button class="opt'+(GD.auto==='stone'?' on':'')+'" data-gd="autoS">Auto batu'+(GD.auto==='stone'?' · aktif':'')+'</button>'+(hasLake()?'<button class="opt'+(GD.auto==='water'?' on':'')+'" data-gd="autoA"'+(WH?'':' disabled')+'>Auto air'+(WH?GD.auto==='water'?' · aktif':'':' · butuh gudang')+'</button>':'')+(WH?'<button class="opt" data-gd="drop"'+(GD.carry?'':' disabled')+'>Simpan ke gudang</button>'+(WH.lv<4?'<button class="opt" data-gd="whup"'+(canPay(WHUP[WH.lv-1])?'':' disabled')+'>Upgrade gudang (tas '+(bagCap()+4)+') · '+costTxt(WHUP[WH.lv-1])+'</button>':'<button class="opt" disabled>Gudang maksimal</button>'):'<button class="opt" data-gd="gudang">Bangun gudang · '+WHCOST+' kayu</button>')+'</div>'
     +'<div class="hint">Ketuk tanah untuk berjalan, ketuk pohon atau batu untuk mengambilnya. Penjaga hanya bisa membawa 2 jenis bahan sekaligus (kiri dan kanan); simpan ke gudang untuk membawa jenis lain.'+(hasLake()?' Di peta ini ada danau kecil: setelah gudang dibangun, ketuk untuk mengambil air (atau pakai Auto air), dan pagar beton butuh 10 air. Saat salju turun danau membeku sementara dan air tidak bisa diambil.':'')+' Mengambil bahan (atau menyalakan Auto) langsung memulai gelombang monster. Tanpa gudang bahan maksimal '+NOWH+'; dengan gudang, tas muat '+bagCap()+' lalu harus disimpan ke gudang (Auto bolak-balik sendiri). Upgrade gudang (3 tingkat, 5 detik) menambah isi tas +4 tiap tingkat sampai 20 dan kapasitas simpan total gudang 200 / 300 / 400 / 500. Tekan Bangun gudang untuk melihat lingkaran hijau tempat gudang bisa ditaruh. Pohon tumbuh lagi 30-60 detik setelah ditebang; ketuk tunggulnya untuk membangun menara panah, lalu ketuk menaranya untuk upgrade jadi meriam, panah api, panah es, atau panah racun. Ketuk pagar untuk meningkatkannya. Membangun pagar jalan butuh 10 detik, pagar sarang 30 detik. Pagar jalan '+road+'/3.<br>Awas: di pohon bisa ada ular (pingsan 10 dtk) atau monyet (bingung 8 dtk), di batu ada kepiting (kesakitan 10 dtk).</div>';
 }
 function fenceSheet(f){
@@ -2162,7 +2177,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
     +'<p class="lead">'+(home?'Jaga telur dari serbuan monster. Pilih peta untuk mulai.':text)+'</p>'+(extra||'')
     +'<div class="hprof"><div class="hgd" data-ward="1" role="button" tabindex="0"><div class="pt" id="gdpt"></div><div class="gi"><small>Penjaga</small><b>Level '+GD.lv+'</b><div class="xpb"><i style="width:'+Math.min(100,Math.round(GD.xp/xpNeed(GD.lv)*100))+'%"></i></div><em>EXP '+GD.xp+' / '+xpNeed(GD.lv)+'</em>'
       +'<div class="wi">'+WKEYS.map(k=>'<span'+(GD.own[k]?'':' class="no"')+'>'+icon(k,wearCol(k))+'</span>').join('')+'</div><em>Koleksi '+ownCount()+'/63 · Pet '+GD.pets.length+'/'+PETS.length+'</em><em class="go">Ketuk untuk ganti pakaian, senjata &amp; pet ›</em></div></div>'
-      +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'
+      +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'+akunCard()
     +[1,2,3].map(c=>'<div class="chap"><b>Chapter '+c+'</b><span>'+(c===1?'Rimba Awal · 6 peta':c===2?'Tanah Tengkorak · 6 peta':'Oasis Gurun · 6 peta')+'</span></div><div class="hmaps'+(c>1?' c'+c:'')+'">'+MAPS.map((m,i)=>(m.ch||1)!==c?'':'<button class="hmap'+(i===mapIdx&&!home?' on':'')+'" data-map="'+i+'" style="animation-delay:'+(i*70)+'ms">'+mapPrev(i)
       +'<span class="hm"><b>'+m.name+'</b><em>'+(c===3?'☀':c===2?'☠':'★').repeat(m.lvl)+'<u>'+(c===3?'☀':c===2?'☠':'★').repeat(6-m.lvl)+'</u></em><small>'+m.desc+'</small>'+(c===3?'<small class="pegg">Telur: pet gurun acak · '+Math.round(hatchP(m)*100)+'%</small>':'')+(petOf(m)?'<small class="pegg">Telur: '+petOf(m).n+(GD.pets.includes(petOf(m).id)?' ✓':'')+' · '+Math.round(hatchP(m)*100)+'%</small>':'')+'</span></button>').join('')+'</div>').join('');
   try{$('gdpt').appendChild(gdPortrait());const t=$('eggth');if(t)t.appendChild(petThumb(t.dataset.p))}catch(e){}
@@ -2222,7 +2237,7 @@ $('seachip').addEventListener('click',()=>banner('Musim '+SEA(WX.sea).n,SEA(WX.s
 $('speed').addEventListener('click',()=>{S.speed=S.speed%3+1;$('speed').textContent='x'+S.speed});
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;$('sndw').style.display=soundOn?'':'none'});
 $('mus').addEventListener('click',()=>{musicOn=!musicOn;$('musx').style.display=musicOn?'none':'';if(MG)MG.gain.value=musicOn?.6:0;if(musicOn)startMusic()});
-$('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
+$('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.akun){akunAct(b.dataset.akun);return}if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
 $('bag').addEventListener('click',()=>{S.bag=!(S.bag&&!S.sel);S.fsel=null;S.stsel=null;S.sel=null;S.slot=null;S.gd=false;S.fmode=false;sheet()});
 $('gdchip').addEventListener('click',()=>{if(S.over)return;S.wmode=false;S.fsel=null;S.stsel=null;S.sel=null;S.bag=false;S.slot=null;S.fmode=false;S.gd=!S.gd;sheet()});
 
@@ -2378,8 +2393,46 @@ function startIntro(){
   q('isplash').addEventListener('click',()=>I.go());q('iskip').addEventListener('click',()=>I.end());
   q('isnd').addEventListener('click',e=>{snd=!snd;e.currentTarget.textContent='Suara: '+(snd?'hidup':'mati')});
 }
-loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();startIntro();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+
+/* ---------- Akun: simpan progres ke server ---------- */
+const AKUN=(()=>{const h=location.hostname;let api=null;
+  if(h&&!/claude|anthropic/.test(h)&&/^https?:$/.test(location.protocol))api=(h==='localhost'||h==='127.0.0.1'||h.endsWith('.vercel.app'))?'/api/akun':'https://penjaga-rimba-ten.vercel.app/api/akun';
+  let s=null;try{s=JSON.parse(localStorage.getItem('pr_akun'))}catch(e){}
+  return{api,s:s&&s.token?s:null,st:'',timer:0}})();
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function akunCall(o){return fetch(AKUN.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(async r=>{let j={};try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(j.galat||'Gagal terhubung ke server.');er.code=r.status;throw er}return j},e=>{throw e.code?e:new Error('Tidak ada koneksi. Coba lagi.')})}
+function akunSt(t){AKUN.st=t;const e=$('akst');if(e)e.textContent=t}
+function akunLocal(){try{return JSON.parse(LS.get('rimba-penjaga'))}catch(e){return null}}
+function akunPush(){if(!AKUN.api||!AKUN.s)return;const d=akunLocal();if(!d)return;akunSt('Menyimpan…');
+  akunCall({aksi:'simpan',token:AKUN.s.token,data:d}).then(r=>{LS.set('pr_t',r.t);LS.del('pr_dirty');akunSt('Tersimpan di akun')},e=>{if(e.code===401){AKUN.s=null;LS.del('pr_akun');akunSt('');if(S.over&&!$('overlay').hidden&&MENU[0])showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}else akunSt('Belum tersimpan (offline)')})}
+function akunDirty(){if(!AKUN.api||!AKUN.s)return;LS.set('pr_dirty','1');clearTimeout(AKUN.timer);AKUN.timer=setTimeout(akunPush,3000)}
+function akunApply(sv){LS.set('rimba-penjaga',JSON.stringify(sv.data));LS.set('pr_t',sv.t);LS.del('pr_dirty');location.reload()}
+function akunBoot(){if(!AKUN.api||!AKUN.s)return;if(LS.get('pr_dirty')){akunPush();return}
+  akunCall({aksi:'muat',token:AKUN.s.token}).then(r=>{const sv=r.simpan;if(sv&&sv.data&&sv.t>(+LS.get('pr_t')||0)+500){if(S.over)akunApply(sv)}else if(!sv)akunPush();else akunSt('Tersimpan di akun')},e=>{if(e.code===401){AKUN.s=null;LS.del('pr_akun')}})}
+function akunCard(){if(!AKUN.api)return'';
+  return AKUN.s?'<div class="hakun"><span><b>Akun: '+AKUN.s.nama+'</b><i id="akst" style="font-style:normal">'+(AKUN.st||'Progres tersimpan otomatis')+'</i></span><button class="sec" data-akun="keluar">Keluar</button></div>'
+    :'<div class="hakun"><span><b>Simpan progres</b>Buat akun supaya progres tidak hilang dan bisa lanjut di HP lain</span><button data-akun="buka">Masuk / Daftar</button></div>'}
+function showAkun(err){const M=$('modal'),n=$('aknama'),v=n?n.value:'';
+  M.innerHTML='<div class="logo">'+EMBLEM+'<small>Penjaga</small><b>Rimba</b></div><form class="fakun" id="fakun" autocomplete="on"><h2>Akun</h2><p>Daftar membuat akun baru dan menyimpan progres di perangkat ini. Masuk memuat progres dari akun dan menggantikan progres di perangkat ini.</p>'
+    +'<label for="aknama">Nama pengguna</label><input id="aknama" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="3–20 huruf/angka">'
+    +'<label for="aksandi">Kata sandi</label><input id="aksandi" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="minimal 6 karakter">'
+    +'<div class="err" id="akerr">'+(err||'')+'</div><div class="row"><button type="button" data-akun="masuk">Masuk</button><button type="button" class="sec" data-akun="daftar">Daftar</button></div><div class="row"><button type="button" class="sec" data-akun="batal">Kembali</button></div></form>';
+  $('aknama').value=v;$('fakun').onsubmit=e=>{e.preventDefault();akunAct('masuk')};M.scrollTop=0}
+function akunAct(a){
+  if(a==='buka'){showAkun();return}
+  if(a==='batal'){showMenu(MENU[0],MENU[1],MENU[2],MENU[3]);return}
+  if(a==='keluar'){clearTimeout(AKUN.timer);AKUN.s=null;LS.del('pr_akun');LS.del('pr_dirty');AKUN.st='';showMenu(MENU[0],MENU[1],MENU[2],MENU[3]);return}
+  const nama=$('aknama').value.trim().toLowerCase(),sandi=$('aksandi').value,E=$('akerr');
+  if(!/^[a-z0-9_]{3,20}$/.test(nama)){E.textContent='Nama 3–20 karakter: huruf, angka, atau garis bawah.';return}
+  if(sandi.length<6){E.textContent='Kata sandi minimal 6 karakter.';return}
+  E.textContent='Menghubungi server…';$('modal').querySelectorAll('.fakun button').forEach(b=>b.disabled=true);
+  akunCall({aksi:a,nama,sandi,data:a==='daftar'?akunLocal()||undefined:undefined}).then(r=>{
+    AKUN.s={nama:r.nama,token:r.token};LS.set('pr_akun',JSON.stringify(AKUN.s));
+    if(a==='masuk'&&r.simpan&&r.simpan.data){akunApply(r.simpan);return}
+    if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
+    showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
+loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();startIntro();akunBoot();requestAnimationFrame(frame);
+window.__rimba={getINTRO:()=>INTRO,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
