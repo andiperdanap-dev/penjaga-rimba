@@ -265,6 +265,27 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 #game:has(>.overlay.homebg:not([hidden]))>:is(.hud,.chip,.dock,.toasts){visibility:hidden}
 @media (max-width:430px){.hprof{grid-template-columns:1fr}.hmoney{flex-direction:row;gap:10px;padding:7px 14px}.hmoney svg{width:32px;height:32px}.hmoney b{font-size:26px}}
 .fusebar{display:flex;align-items:center;gap:10px}.fusebar span{flex:1;font-size:12.5px;font-weight:800;line-height:1.3}.fusebar b{display:block;font-family:var(--font-display);font-size:15px}.fusebar .btn{flex:none;font-size:15px;padding:6px 14px}
+/* chapter baru terbuka */
+.chrev{position:absolute;inset:0;z-index:70;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,var(--b) 0,#050807 85%);font-family:var(--font-display);color:#fff;animation:cfade .35s both;transition:opacity .45s}
+.chrev.out{opacity:0;pointer-events:none}
+@keyframes cfade{from{opacity:0}}
+.cray{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(var(--a) 0 7deg,transparent 7deg 20deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);animation:irot 18s linear infinite,cray .8s .75s both}
+@keyframes cray{to{opacity:.28}}
+.cbody{position:relative;display:grid;justify-items:center;text-align:center}
+.csym{font-size:110px;line-height:1;color:var(--a);text-shadow:0 0 34px var(--a),0 6px 0 #000;animation:csym .75s cubic-bezier(.2,1.6,.4,1) both,cbob 2.4s 1s ease-in-out infinite}
+@keyframes csym{0%{opacity:0;transform:scale(0) rotate(-200deg)}100%{opacity:1;transform:none}}
+@keyframes cbob{50%{transform:translateY(-8px) scale(1.04)}}
+.cbody small{margin-top:14px;font-weight:800;font-size:14px;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;animation:cup .5s .95s both}
+.cbody b{font-weight:800;font-size:58px;line-height:1.05;color:var(--a);-webkit-text-stroke:2px #1c140e;paint-order:stroke fill;text-shadow:0 6px 0 #1c140e;opacity:0;animation:islam .6s .75s cubic-bezier(.2,1.5,.4,1) both}
+.cbody em{font-style:normal;font-weight:800;font-size:26px;text-shadow:0 3px 0 #1c140e;opacity:0;animation:cup .5s 1.15s both}
+@keyframes cup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cbody i{position:absolute;left:50%;top:38%;width:9px;height:9px;margin:-4px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);opacity:0;animation:cpart 1.1s ease-out both}
+@keyframes cpart{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+.ctap{position:absolute;bottom:max(26px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-weight:800;font-size:13px;opacity:0;animation:cup .5s 1.8s both}
+.chap.new b{animation:cglow 1.2s ease-in-out 3}
+@keyframes cglow{50%{box-shadow:0 4px 0 var(--tinta),0 0 0 6px rgba(255,214,90,.55),0 0 26px rgba(255,214,90,.9);transform:scale(1.08)}}
+.hmaps.new .hmap{animation:cpop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cpop{from{opacity:0;transform:translateY(22px) scale(.85)}}
 /* peta terkunci */
 .hmap.lock{filter:grayscale(1) brightness(.72);opacity:.8;cursor:default}.hmap.lock .pegg{display:none}.hmap.lock:active{transform:none}
 .chap.lock b{background:#b9b3a6}.chap.lock span{opacity:.8}
@@ -2172,6 +2193,20 @@ const EMBLEM='<svg class="emb" viewBox="0 0 120 86" aria-hidden="true"><path d="
   +'<ellipse cx="60" cy="60" rx="46" ry="15" fill="#8a5a2b" stroke="#2c2118" stroke-width="3"/><ellipse cx="60" cy="58" rx="34" ry="8" fill="#5f3d1c"/>'
   +'<ellipse cx="41" cy="44" rx="13" ry="17" fill="#ffe9c9" stroke="#2c2118" stroke-width="3"/><ellipse cx="79" cy="44" rx="13" ry="17" fill="#d6f0ff" stroke="#2c2118" stroke-width="3"/><ellipse cx="60" cy="38" rx="14.5" ry="19.5" fill="#e9ffd0" stroke="#2c2118" stroke-width="3"/><ellipse cx="55" cy="30" rx="3.5" ry="6" fill="#fff" opacity=".8"/>'
   +'<path d="M14 60Q60 96 106 60Q60 76 14 60z" fill="#b07a3a" stroke="#2c2118" stroke-width="3" stroke-linejoin="round"/></svg>';
+let CHREV=0;
+/* animasi chapter baru terbuka */
+function chReveal(c){
+  const go=()=>{const h=$('chap'+c);if(!h)return;h.classList.add('new');const g=h.nextElementSibling;if(g)g.classList.add('new');h.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})};
+  if(reduced){go();return}
+  const T=c===2?{n:'Tanah Tengkorak',s:'☠',a:'#b48cff',b:'#1b1326'}:{n:'Oasis Gurun',s:'☀',a:'#ffc93c',b:'#3a2408'};
+  const el=document.createElement('div');el.className='chrev';el.style.setProperty('--a',T.a);el.style.setProperty('--b',T.b);
+  let p='';for(let i=0;i<18;i++){const an=i/18*6.283+(i%2)*.17,d=120+(i*53)%110;p+='<i style="--x:'+Math.round(Math.cos(an)*d)+'px;--y:'+Math.round(Math.sin(an)*d)+'px;animation-delay:'+(.75+(i%5)*.05)+'s"></i>'}
+  el.innerHTML='<div class="cray"></div><div class="cbody"><div class="csym">'+T.s+'</div><small>Chapter baru terbuka</small><b>Chapter '+c+'</b><em>'+T.n+'</em>'+p+'</div><span class="ctap">Ketuk untuk lanjut</span>';
+  wrap.appendChild(el);let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),450);go()};
+  ['pointerdown','pointerup','pointermove'].forEach(k=>el.addEventListener(k,e=>e.stopPropagation()));
+  setTimeout(()=>el.addEventListener('click',end),900);setTimeout(end,4200);
+  setTimeout(()=>{flash();shake(.4);jingle(c===2?[196,233,294,392,466,587]:[392,494,587,784,988,1175],110,c===2?'sawtooth':'triangle',.05)},750);
+}
 function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
   if(GD.prog<0){GD.prog=0;MAPS.forEach((m,i)=>{const p=petOf(m);if(p&&GD.pets.includes(p.id))GD.prog=Math.max(GD.prog,i+1)});GD.prog=Math.min(GD.prog,MAPS.length-1);saveGD()}
   const chOpen=c=>MAPS.findIndex(m=>(m.ch||1)===c)<=GD.prog;
@@ -2183,18 +2218,20 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
     +'<div class="hprof"><div class="hgd" data-ward="1" role="button" tabindex="0"><div class="pt" id="gdpt"></div><div class="gi"><small>Penjaga</small><b>Level '+GD.lv+'</b><div class="xpb"><i style="width:'+Math.min(100,Math.round(GD.xp/xpNeed(GD.lv)*100))+'%"></i></div><em>EXP '+GD.xp+' / '+xpNeed(GD.lv)+'</em>'
       +'<div class="wi">'+WKEYS.map(k=>'<span'+(GD.own[k]?'':' class="no"')+'>'+icon(k,wearCol(k))+'</span>').join('')+'</div><em>Koleksi '+ownCount()+'/63 · Pet '+GD.pets.length+'/'+PETS.length+'</em><em class="go">Ketuk untuk ganti pakaian, senjata &amp; pet ›</em></div></div>'
       +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'+akunCard()
-    +[1,2,3].map(c=>'<div class="chap'+(chOpen(c)?'':' lock')+'"><b>Chapter '+c+'</b><span>'+(c===1?'Rimba Awal':c===2?'Tanah Tengkorak':'Oasis Gurun')+(chOpen(c)?' · 6 peta':' · terkunci, tamatkan Chapter '+(c-1))+'</span></div><div class="hmaps'+(c>1?' c'+c:'')+'">'+MAPS.map((m,i)=>(m.ch||1)!==c?'':'<button class="hmap'+(i===mapIdx&&!home?' on':'')+(i>GD.prog?' lock':'')+'" data-map="'+i+'"'+(i>GD.prog?' disabled aria-label="'+m.name+' terkunci"':'')+' style="animation-delay:'+(i*70)+'ms">'+mapPrev(i)
+    +[1,2,3].filter(chOpen).map(c=>'<div class="chap" id="chap'+c+'"><b>Chapter '+c+'</b><span>'+(c===1?'Rimba Awal':c===2?'Tanah Tengkorak':'Oasis Gurun')+(chOpen(c)?' · 6 peta':' · terkunci, tamatkan Chapter '+(c-1))+'</span></div><div class="hmaps'+(c>1?' c'+c:'')+'">'+MAPS.map((m,i)=>(m.ch||1)!==c?'':'<button class="hmap'+(i===mapIdx&&!home?' on':'')+(i>GD.prog?' lock':'')+'" data-map="'+i+'"'+(i>GD.prog?' disabled aria-label="'+m.name+' terkunci"':'')+' style="animation-delay:'+(i*70)+'ms">'+mapPrev(i)
       +'<span class="hm"><b>'+m.name+'</b><em>'+(c===3?'☀':c===2?'☠':'★').repeat(m.lvl)+'<u>'+(c===3?'☀':c===2?'☠':'★').repeat(6-m.lvl)+'</u></em><small>'+(i>GD.prog?'🔒 Tamatkan '+MAPS[i-1].name+' dulu':m.desc)+'</small>'+(c===3?'<small class="pegg">Telur: pet gurun acak · '+Math.round(hatchP(m)*100)+'%</small>':'')+(petOf(m)?'<small class="pegg">Telur: '+petOf(m).n+(GD.pets.includes(petOf(m).id)?' ✓':'')+' · '+Math.round(hatchP(m)*100)+'%</small>':'')+'</span></button>').join('')+'</div>').join('');
   try{$('gdpt').appendChild(gdPortrait());const t=$('eggth');if(t)t.appendChild(petThumb(t.dataset.p))}catch(e){}
   $('overlay').hidden=false;M.scrollTop=0;
+  if(CHREV){const c=CHREV;CHREV=0;chReveal(c)}
 }
 function endGame(win){
   S.over=true;S.pause=false;S.active=false;S.sel=null;S.gd=false;S.fsel=null;S.stsel=null;S.fmode=false;GHOST.visible=false;hud();sheet();
-  if(ACT.length)saveGD();let gain=0,egg='';let buka='';if(win&&mapIdx>=GD.prog&&mapIdx<MAPS.length-1){GD.prog=mapIdx+1;buka=' Peta '+MAPS[mapIdx+1].name+((MAPS[mapIdx+1].ch||1)!==(MAP.ch||1)?' (Chapter '+MAPS[mapIdx+1].ch+')':'')+' terbuka!'}
+  if(ACT.length)saveGD();let gain=0,egg='';let buka='',newCh=0;if(win&&mapIdx>=GD.prog&&mapIdx<MAPS.length-1){GD.prog=mapIdx+1;if((MAPS[mapIdx+1].ch||1)!==(MAP.ch||1))newCh=MAPS[mapIdx+1].ch;buka=' Peta '+MAPS[mapIdx+1].name+((MAPS[mapIdx+1].ch||1)!==(MAP.ch||1)?' (Chapter '+MAPS[mapIdx+1].ch+')':'')+' terbuka!'}
   if(win){gain=Math.round(S.lives*5*MAP.lvl*CHM(1.5,2));GD.money+=gain;egg=eggRoll();saveGD()}
   if(win)showMenu('Peta Aman!','Semua 20 gelombang di peta '+MAP.name+' berhasil dihalau. '+S.lives+' telur selamat ditukar menjadi '+gain+' uang. Belanjakan saat pedagang keliling datang.'+buka,undefined,egg);
-  if(win&&HAT){showHatch(HAT.P,HAT.own);HAT=null}
+  const hadHat=win&&!!HAT;if(win&&HAT){showHatch(HAT.P,HAT.own);HAT=null}
   else if(!win)showMenu('Telur Dicuri!','Kamu bertahan sampai gelombang '+S.wave+' di peta '+MAP.name+'. Level Penjaga tetap tersimpan.','var(--beri)');
+  if(newCh){if(hadHat)CHREV=newCh;else setTimeout(()=>chReveal(newCh),900)}
   if(win)jingle([523,659,784,1047,784,1047,1319],120,'square',.05);else jingle([392,330,262,196],160,'triangle',.06);
 }
 function newGame(idx){
@@ -2438,7 +2475,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
