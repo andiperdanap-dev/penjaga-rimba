@@ -56,7 +56,8 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .hset{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;z-index:3}
 .hset .icon-btn{width:38px;height:38px}.hset .icon-btn svg{width:20px;height:20px}
 .hset [data-set=mus].on .x,.hset [data-set=snd]:not(.on) .w{display:none}
-.hset.l{right:auto;left:10px}
+.hset.l{right:auto;left:10px}.hset .akb{position:relative}.hset .akb i{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--beri);border:2px solid var(--tinta)}.hset .akb.on i{background:#57c84d}
+.modal:not(.home) .hakun{margin:12px 0 0}
 .pwab{text-align:left;background:#fff;border:2.5px solid var(--tinta);border-radius:14px;padding:10px 12px;margin-top:10px}.pwab b{font:800 15px var(--font-display);color:var(--lumut)}.pwab ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5;font-weight:700}.pwab u{text-decoration:none;font-weight:800;color:#b25a00}
 
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;
@@ -2389,8 +2390,10 @@ function hsetSync(){document.querySelectorAll('.hset [data-set]').forEach(b=>{co
 const PWA={ev:null,ok:!!document.querySelector('link[rel=manifest]'),ios:/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   sa:()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e});
-addEventListener('appinstalled',()=>{PWA.ev=null;PWA.done=true;const b=document.querySelector('.hset.l');if(b)b.remove()});
-const pwaHTML=()=>!PWA.ok||PWA.done||PWA.sa()?'':'<div class="hset l"><button class="icon-btn" data-pwa="1" aria-label="Pasang sebagai aplikasi di HP"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="#2c2118" stroke-width="2.2"/><path d="M12 7v7m-3-3l3 3 3-3" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18h4" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>';
+addEventListener('appinstalled',()=>{PWA.ev=null;PWA.done=true;const b=document.querySelector('.hset.l [data-pwa]');if(b)b.remove()});
+const pwaBtn=()=>!PWA.ok||PWA.done||PWA.sa()?'':'<button class="icon-btn" data-pwa="1" aria-label="Pasang sebagai aplikasi di HP"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="#2c2118" stroke-width="2.2"/><path d="M12 7v7m-3-3l3 3 3-3" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18h4" stroke="#2c2118" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+const akunBtn=()=>!AKUN.api?'':'<button class="icon-btn akb'+(AKUN.s?' on':'')+'" data-akun="panel" aria-label="'+(AKUN.s?'Akun: progres tersimpan':'Simpan progres: masuk atau daftar akun')+'"><svg viewBox="0 0 24 24"><path d="M7.5 19a4.5 4.5 0 0 1-.6-8.96 5.6 5.6 0 0 1 10.9-.9A4.6 4.6 0 0 1 17 19z" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 16.5v-5m-2.3 2.2L12 11.4l2.3 2.3" fill="none" stroke="#2c2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i></button>';
+const pwaHTML=()=>{const h=pwaBtn()+akunBtn();return h?'<div class="hset l">'+h+'</div>':''};
 function pwaAct(){
   if(PWA.ev){const e=PWA.ev;PWA.ev=null;try{e.prompt();if(e.userChoice)e.userChoice.then(r=>{if(r&&r.outcome==='accepted')PWA.done=true},()=>{})}catch(er){showPwa()}return}
   showPwa()}
@@ -2452,7 +2455,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
     +'<p class="lead">'+(home?'Jaga telur dari serbuan monster. Pilih peta untuk mulai.':text)+'</p>'+(extra||'')
     +'<div class="hprof"><div class="hgd" data-ward="1" role="button" tabindex="0"><div class="pt" id="gdpt"></div><div class="gi"><small>Penjaga</small><b>Level '+GD.lv+'</b><div class="xpb"><i style="width:'+Math.min(100,Math.round(GD.xp/xpNeed(GD.lv)*100))+'%"></i></div><em>EXP '+GD.xp+' / '+xpNeed(GD.lv)+'</em>'
       +'<div class="wi">'+WKEYS.map(k=>'<span'+(GD.own[k]?'':' class="no"')+'>'+icon(k,wearCol(k))+'</span>').join('')+'</div><em>Koleksi '+ownCount()+'/63 · Pet '+GD.pets.length+'/'+PETS.length+'</em><em class="go">Ketuk untuk ganti pakaian, senjata &amp; pet ›</em></div></div>'
-      +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'+kolHome()+akunCard()
+      +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'+kolHome()
     +[1,2,3].filter(chOpen).map(c=>'<div class="chap" id="chap'+c+'"><b>Chapter '+c+'</b><span>'+(c===1?'Rimba Awal':c===2?'Tanah Tengkorak':'Oasis Gurun')+(chOpen(c)?' · 6 peta':' · terkunci, tamatkan Chapter '+(c-1))+'</span></div><div class="hmaps'+(c>1?' c'+c:'')+'">'+MAPS.map((m,i)=>(m.ch||1)!==c?'':'<button class="hmap'+(i===mapIdx&&!home?' on':'')+(i>GD.prog?' lock':'')+'" data-map="'+i+'"'+(i>GD.prog?' disabled aria-label="'+m.name+' terkunci"':'')+' style="animation-delay:'+(i*70)+'ms">'+mapPrev(i)
       +'<span class="hm"><b>'+m.name+'</b><em>'+(c===3?'☀':c===2?'☠':'★').repeat(m.lvl)+'<u>'+(c===3?'☀':c===2?'☠':'★').repeat(6-m.lvl)+'</u></em><small>'+(i>GD.prog?'🔒 Tamatkan '+MAPS[i-1].name+' dulu':m.desc)+'</small>'+(c===3?'<small class="pegg">Telur: pet gurun acak · '+Math.round(hatchP(m)*100)+'%</small>':'')+(petOf(m)?'<small class="pegg">Telur: '+petOf(m).n+(GD.pets.includes(petOf(m).id)?' ✓':'')+' · '+Math.round(hatchP(m)*100)+'%</small>':'')+'</span></button>').join('')+'</div>').join('');
   try{$('gdpt').appendChild(gdPortrait());const t=$('eggth');if(t)t.appendChild(petThumb(t.dataset.p))}catch(e){}
@@ -2722,6 +2725,8 @@ function showAkun(err){const M=$('modal'),n=$('aknama'),v=n?n.value:'';
     +'<div class="err" id="akerr">'+(err||'')+'</div><div class="row"><button type="button" data-akun="masuk">Masuk</button><button type="button" class="sec" data-akun="daftar">Daftar</button></div><div class="row"><button type="button" class="sec" data-akun="batal">Kembali</button></div></form>';
   $('aknama').value=v;$('fakun').onsubmit=e=>{e.preventDefault();akunAct('masuk')};M.scrollTop=0}
 function akunAct(a){
+  if(a==='panel'){if(!AKUN.s){showAkun();return}const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');
+    M.innerHTML='<h1>Akun</h1><p class="wnow">Progres tersimpan otomatis di HP ini dan di akun, jadi bisa dilanjutkan di HP lain dengan masuk memakai akun yang sama.</p>'+akunCard()+'<button class="btn main" data-back="1" style="margin-top:12px">Kembali</button>';M.scrollTop=0;return}
   if(a==='buka'){showAkun();return}
   if(a==='batal'){showMenu(MENU[0],MENU[1],MENU[2],MENU[3]);return}
   if(a==='keluar'){autoSave();if(LS.get('pr_dirty')&&!AKUN.kf)akunPush(true);AKUN.kf=null;clearTimeout(AKUN.timer);AKUN.timer=0;AKUN.s=null;LS.del('pr_akun');AKUN.st='';showMenu(MENU[0],MENU[1],MENU[2],MENU[3]);return}
@@ -2740,5 +2745,6 @@ window.__rimba={getINTRO:()=>INTRO,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,
 })();
 </script>
 
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body>
 </html>
