@@ -305,6 +305,19 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .kst{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.kst div{background:rgba(255,255,255,.75);border:2px solid var(--tinta);border-radius:12px;padding:5px 6px}.kst span{display:block;font-size:10.5px;font-weight:800;color:var(--tinta-pudar)}.kst b{font:800 15px var(--font-display)}
 .kdet p{font-size:13px;line-height:1.45;font-weight:700;margin:8px 0 0}
 .krw{margin:0 0 8px;padding:7px 10px;border-radius:12px;background:#fff3c4;border:2px dashed var(--emas-tua);font-size:13px;font-weight:800;animation:cup .5s both}
+/* hadiah buka kartu */
+.kdet.flip{animation:kflip .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes kflip{0%{transform:perspective(700px) rotateY(90deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.kfx{position:absolute;inset:0;z-index:65;pointer-events:none;display:grid;place-items:center;overflow:hidden;transition:opacity .45s}.kfx.out{opacity:0}
+.kfray{position:absolute;left:50%;top:42%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.5) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 40%);mask:radial-gradient(circle,#000 0,transparent 40%);animation:irot 9s linear infinite,kfr 1.6s both}
+@keyframes kfr{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.kfx i{position:absolute;left:50%;top:42%;width:30px;height:30px;margin:-15px;opacity:0;animation:kcoin 1.1s cubic-bezier(.2,.7,.3,1) both}.kfx i svg{width:100%;height:100%;display:block}
+@keyframes kcoin{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.1) rotate(200deg)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 90px)) scale(.8) rotate(360deg)}}
+.kfn{position:absolute;left:0;right:0;top:36%;text-align:center;font:800 64px/1 var(--font-display);color:#ffc93c;-webkit-text-stroke:3px #2c2118;paint-order:stroke fill;text-shadow:0 6px 0 #2c2118;animation:kfn 1.5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes kfn{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-60px)}}
+.kfg{position:absolute;left:8%;right:8%;top:50%;display:grid;justify-items:center;gap:2px;padding:12px;border:3px solid #2c2118;border-radius:20px;background:linear-gradient(180deg,#fff6df,#ffd76a);box-shadow:0 6px 0 #2c2118,0 0 40px rgba(255,214,90,.9);color:#2c2118;font-family:var(--font-display);animation:kfg .6s .9s cubic-bezier(.2,1.5,.4,1) both}
+.kfg small{font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase}.kfg span{font-size:46px;line-height:1;animation:cbob 1s ease-in-out infinite}.kfg u{text-decoration:none;font-weight:800;font-size:22px;text-align:center}
+@keyframes kfg{0%{opacity:0;transform:scale(.3) rotate(-8deg)}100%{opacity:1;transform:none}}
 /* peta terkunci */
 .hmap.lock{filter:grayscale(1) brightness(.72);opacity:.8;cursor:default}.hmap.lock .pegg{display:none}.hmap.lock:active{transform:none}
 .chap.lock b{background:#b9b3a6}.chap.lock span{opacity:.8}
@@ -2310,13 +2323,19 @@ function kolStats(k){const row=(a,b)=>'<div><span>'+a+'</span><b>'+b+'</b></div>
   if(k[0]==='f'){const F=FUSION[k.slice(1)],p=k.slice(1).split('+');return{d:'Hasil fusi dua hero tahap 3. Jurus '+F.ult+': '+F.desc+'.',h:row('Elemen',TYPES[p[0]].el+' + '+TYPES[p[1]].el)+row('Jurus',F.ult)+row('Biaya fusi',FUSE_COST+' koin')}}
   if(k==='tpanah')return{d:'Dibangun Penjaga di atas tunggul pohon. Menyerang monster terdekat dan bisa ditingkatkan menjadi meriam, panah api, panah es, atau panah racun.',h:row('Biaya',costTxt(MCOST))+row('Jangkauan',MRG[0])+row('Jeda serang','1 dtk')+row('Maksimal','3 menara')};
   const K=MK[k.slice(1)];return{d:K.d+'. Di Lv 3 membuka jurus '+K.sk[0]+': '+K.sk[2]+'.',h:row('Daya','×'+K.mul)+row('Jeda serang',K.cd+' dtk')+row('Jangkauan',MRG[1]+' – '+MRG[3])+row('Jurus Lv 3',K.sk[0])}}
-function showKartu(k){const M=$('modal'),x=kolAll().find(q=>q.k===k);if(!x||!GD.kol.s[k])return;const tab=k[0]==='m'?'m':k[0]==='t'?'t':'h',st=kolStats(k);let rw='';
-  if(!GD.kol.o[k]){GD.kol.o[k]=1;GD.money+=20;rw='<div class="krw">Kartu baru dibuka: <b>+20 uang</b>';
+function kolFx(item){
+  if(reduced)return;const el=document.createElement('div');el.className='kfx';let h='<div class="kfray"></div>';
+  for(let i=0;i<14;i++){const a=i/14*6.283+(i%3)*.2,d=110+(i*47)%90;h+='<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d-40)+'px;animation-delay:'+(i%5)*.04+'s">'+COIN+'</i>'}
+  h+='<b class="kfn">+20</b>'+(item?'<div class="kfg"><small>Beruntung!</small><span>🎁</span><u>'+item+'</u></div>':'');
+  el.innerHTML=h;wrap.appendChild(el);flash();setTimeout(()=>el.classList.add('out'),item?2900:1500);setTimeout(()=>el.remove(),item?3400:2000);
+  if(item)setTimeout(()=>jingle([784,988,1175,1568],100,'square',.05),700)}
+function showKartu(k){const M=$('modal'),x=kolAll().find(q=>q.k===k);if(!x||!GD.kol.s[k])return;const tab=k[0]==='m'?'m':k[0]==='t'?'t':'h',st=kolStats(k);let rw='',fx=0,item='';
+  if(!GD.kol.o[k]){fx=1;GD.kol.o[k]=1;GD.money+=20;rw='<div class="krw">Kartu baru dibuka: <b>+20 uang</b>';
     if(R()<.05){const c=[];for(const w of WKEYS)for(let i=1;i<=7;i++)if(!hasIt(w,i)){c.push([w,i]);break}
-      if(c.length){const p=c[Math.floor(R()*c.length)];GD.has[p[0]]|=1<<p[1];rw+='<br>Beruntung! Dapat <b>'+WEAR[p[0]].it[p[1]-1][0]+'</b> untuk Rumah Penjaga'}}
+      if(c.length){const p=c[Math.floor(R()*c.length)];GD.has[p[0]]|=1<<p[1];item=WEAR[p[0]].it[p[1]-1][0];rw+='<br>Beruntung! Dapat <b>'+WEAR[p[0]].it[p[1]-1][0]+'</b> untuk Rumah Penjaga'}}
     rw+='</div>';saveGD();jingle([659,784,1047],90,'triangle',.05)}
-  M.className='modal';M.innerHTML='<div class="kdet" style="--kc:'+x.c+'"><div class="kbig" id="kbig"></div><small>'+x.g+'</small><h1>'+x.n+'</h1>'+rw+'<div class="kst">'+st.h+'</div><p>'+st.d+'</p></div><button class="btn main" data-kol="'+tab+'" style="margin-top:12px">Kembali ke koleksi</button>';
-  M.scrollTop=0;try{$('kbig').appendChild(kolSnap(k,256))}catch(e){}}
+  M.className='modal';M.innerHTML='<div class="kdet'+(fx?' flip':'')+'" style="--kc:'+x.c+'"><div class="kbig" id="kbig"></div><small>'+x.g+'</small><h1>'+x.n+'</h1>'+rw+'<div class="kst">'+st.h+'</div><p>'+st.d+'</p></div><button class="btn main" data-kol="'+tab+'" style="margin-top:12px">Kembali ke koleksi</button>';
+  M.scrollTop=0;try{$('kbig').appendChild(kolSnap(k,256))}catch(e){}if(fx)kolFx(item)}
 let CHREV=0;
 /* animasi chapter baru terbuka */
 function chReveal(c){
@@ -2600,7 +2619,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
