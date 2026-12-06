@@ -2292,7 +2292,7 @@ const KOLD3={blob:'Menyengat hero di dekatnya sampai pingsan sebentar.',fast:'La
 const KOLTAB={m:'Monster',h:'Hero',t:'Menara'};
 function kolSee(k){if(!GD.kol)GD.kol={s:{},o:{}};if(GD.kol.s[k])return;GD.kol.s[k]=1;saveGD()}
 function kolList(tab){const L=[],KK=Object.keys(KINDS);
-  if(tab==='m')for(const c of[1,2,3])KK.forEach((k,i)=>L.push({k:'m'+c+k,n:KOLN[c][i],g:'Chapter '+c,c:c===1?'#cfe8b8':c===2?'#d9cdf0':'#f5dfa6'}));
+  if(tab==='m')for(const c of[1,2,3])if(MAPS.findIndex(m=>(m.ch||1)===c)<=Math.max(0,GD.prog))KK.forEach((k,i)=>L.push({k:'m'+c+k,n:KOLN[c][i],g:'Chapter '+c,c:c===1?'#cfe8b8':c===2?'#d9cdf0':'#f5dfa6'}));
   else if(tab==='h'){for(const t of ORDER)for(let i=0;i<3;i++)L.push({k:'h'+t+i,n:TYPES[t].name[i],g:'Elemen '+TYPES[t].el+' · tahap '+(i+1),c:'#'+new THREE.Color(TYPES[t].color).lerp(new THREE.Color(0xffffff),.6).getHexString()});
     for(const p in FUSION)L.push({k:'f'+p,n:FUSION[p].name,g:'Fusi',c:'#ffe7a3'})}
   else{L.push({k:'tpanah',n:'Menara panah',g:'Menara dasar',c:'#e9dcc0'});for(const k in MK)L.push({k:'t'+k,n:MK[k].n,g:'Menara lanjutan',c:'#'+new THREE.Color(MK[k].c).lerp(new THREE.Color(0xffffff),.65).getHexString()})}
