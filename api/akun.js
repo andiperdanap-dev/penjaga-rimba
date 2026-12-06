@@ -58,6 +58,12 @@ module.exports = async (req, res) => {
     if (!nama) return res.status(401).json({ galat: 'Sesi habis. Silakan masuk lagi.' });
     if (b.aksi === 'simpan') {
       if (!dataSah(b.data)) return res.status(400).json({ galat: 'Data simpanan tidak sah.' });
+      // Tolak bila akun sudah punya simpanan lebih baru dari yang dikenal perangkat ini (dasar),
+      // supaya progres dari perangkat lain tidak tertimpa; klien lalu menggabungkan keduanya.
+      if (b.dasar != null) {
+        const ada = await baca('simpan/' + nama + '.json');
+        if (ada && ada.data && ada.t > (+b.dasar || 0) + 500) return res.status(409).json({ galat: 'Ada progres lebih baru di akun.', simpan: ada });
+      }
       const t = Date.now(); await tulis('simpan/' + nama + '.json', { t, data: b.data }, true);
       return res.status(200).json({ t });
     }
