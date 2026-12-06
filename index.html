@@ -53,6 +53,11 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .icon-btn{pointer-events:auto;width:34px;height:34px;padding:0;border-radius:50%;background:var(--kertas);border:2px solid var(--tinta);
   box-shadow:0 3px 0 var(--tinta);display:grid;place-items:center;flex:none}
 .icon-btn svg{width:18px;height:18px}
+@media(max-width:430px){.hud{gap:5px!important}.hud .icon-btn{width:30px;height:30px;flex:none}.hud .icon-btn svg{width:16px;height:16px}.hud .chip{padding:3px 7px 3px 4px;font-size:15px;gap:4px;flex:none}.hud .chip svg{width:19px;height:19px}}
+#whb{position:relative}#whb.off{background:#d8d3cb}#whb.off svg{filter:grayscale(1);opacity:.5}
+#whb i{position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;box-sizing:border-box;border-radius:8px;background:var(--emas);border:1.5px solid var(--tinta);font:800 9px/12px var(--font-display);font-style:normal;text-align:center;color:var(--tinta)}#whb i:empty{display:none}
+.whq{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:40;width:min(300px,84%);box-sizing:border-box;background:var(--kertas);border:3px solid var(--tinta);border-radius:20px;box-shadow:0 6px 0 var(--tinta);padding:14px;text-align:center;pointer-events:auto;color:var(--tinta)}
+.whq b{display:block;font:800 19px var(--font-display);color:var(--lumut)}.whq p{margin:6px 0 12px;font-size:13.5px;font-weight:700;line-height:1.4}.whq div{display:flex;gap:8px}.whq button{flex:1}
 .hset{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;z-index:3}
 .hset .icon-btn{width:38px;height:38px}.hset .icon-btn svg{width:20px;height:20px}
 .hset [data-set=mus].on .x,.hset [data-set=snd]:not(.on) .w{display:none}
@@ -370,6 +375,7 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
   <div class="hud">
     <div class="chip" title="Telur tersisa"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="#e8456b" stroke="#2c2118" stroke-width="2" stroke-linejoin="round"/></svg><span id="lives">20</span></div>
     <div class="chip" title="Koin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffb72b" stroke="#2c2118" stroke-width="2"/><circle cx="12" cy="12" r="4.500" fill="none" stroke="#c97a00" stroke-width="2"/></svg><span id="coins">0</span></div>
+    <button class="icon-btn off" id="whb" aria-label="Gudang belum dibangun"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" fill="#d0522f" stroke="#2c2118" stroke-width="2" stroke-linejoin="round"/><path d="M5.500 10.500V20h13v-9.500" fill="#d9a05b" stroke="#2c2118" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="#6b4a2a" stroke="#2c2118" stroke-width="1.800" stroke-linejoin="round"/></svg><i></i></button>
     <div class="chip wave"><small>Gel.</small><span id="wave">0/20</span></div>
     <button class="icon-btn" id="mus" aria-label="Musik hidup/mati"><svg viewBox="0 0 24 24"><path d="M9 17V5l10-2v12" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="3" fill="#2c2118"/><circle cx="16.5" cy="15.5" r="3" fill="#2c2118"/><path id="musx" d="M3 3l18 18" stroke="#e8456b" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <button class="icon-btn" id="snd" aria-label="Efek suara hidup/mati"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2c2118"/><path id="sndw" style="display:none" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#2c2118" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1599,9 +1605,9 @@ function carrySync(force){
     else{part(G.cyl,lam(0x3fa7d6),.1,.26,.1,0,.1,0,q);for(const y of[.02,.18])part(G.cyl,lam(0x2a78c2),.106,.03,.106,0,y,0,q);part(G.cyl,lam(0xdff4ff),.085,.012,.085,0,.235,0,q);part(G.cyl,lam(0x2b2f36),.025,.03,.025,.04,.25,0,q)}});
 }
 function buildGuardian(){if(GD.g)scene.remove(GD.g);const m=mkGuardian(Object.assign({},GD.own,{wk:GD.wk,wi:GD.wi}));scene.add(m.g);GD.g=m.g;GD.legs=m.legs;GD.arm=m.arm;GD.larm=m.la;GD.body=m.body;carrySync(true)}
-function hudGD(){carrySync();$('gdchip').innerHTML='<span>'+(hasLake()?'':'Penjaga ')+'Lv '+GD.lv+'</span><span class="xp"><i style="width:'+Math.round(GD.xp/xpNeed(GD.lv)*100)+'%"></i></span><span>Kayu '+GD.wood+' · Batu '+GD.stone+(hasLake()?' · Air '+GD.water:'')+(GD.st?' · '+ST[GD.st.type].s+' '+Math.ceil(GD.st.t)+'s':bagFull()?' · Tas penuh':GD.task&&GD.left>0?' · Bangun '+GD.left+'s':GD.plan?' · Kumpul bahan':GD.auto?' · Auto':'')+'</span>';if(S.gd||S.fsel)sheet()}
+function hudGD(){whBtn();carrySync();$('gdchip').innerHTML='<span>'+(hasLake()?'':'Penjaga ')+'Lv '+GD.lv+'</span><span class="xp"><i style="width:'+Math.round(GD.xp/xpNeed(GD.lv)*100)+'%"></i></span><span>Kayu '+GD.wood+' · Batu '+GD.stone+(hasLake()?' · Air '+GD.water:'')+(GD.st?' · '+ST[GD.st.type].s+' '+Math.ceil(GD.st.t)+'s':bagFull()?' · Tas penuh':GD.task&&GD.left>0?' · Bangun '+GD.left+'s':GD.plan?' · Kumpul bahan':GD.auto?' · Auto':'')+'</span>';if(S.gd||S.fsel)sheet()}
 function resetGD(){
-  GD.plan=null;cure();MENARA.length=0;PATCH.forEach(p=>scene.remove(p.g));PATCH.length=0;S.wmode=false;WH=null;GD.carry=0;GD.co=[];const e=SAMP[NS];GD.x=GD.tx=e.x-1.5*Math.sign(e.x||1);GD.z=GD.tz=e.z-.9;GD.task=null;GD.work=0;GD.wood=0;GD.stone=0;GD.water=0;GD.auto=null;GD.g.position.set(GD.x,0,GD.z);
+  GD.plan=null;cure();MENARA.length=0;PATCH.forEach(p=>scene.remove(p.g));PATCH.length=0;S.wmode=false;WH=null;whClose();whBtn();GD.carry=0;GD.co=[];const e=SAMP[NS];GD.x=GD.tx=e.x-1.5*Math.sign(e.x||1);GD.z=GD.tz=e.z-.9;GD.task=null;GD.work=0;GD.wood=0;GD.stone=0;GD.water=0;GD.auto=null;GD.g.position.set(GD.x,0,GD.z);
   FENCES.splice(0).forEach(f=>scene.remove(f.g));GHOST.visible=false;hudGD();buildPet();
 }
 function mkPet(id,st){
@@ -1748,6 +1754,27 @@ function heroFx(t){
   else if(t.type==='water'){ring(x,z,.15,.6,T.accent,.3);spark(x,hy,z,T.accent,3,{speed:1.2,up:1.6,life:.4,size:.06})}
   else if(t.type==='fire')spark(x,hy,z,R()<.5?0xff8a3c:0xffd23c,6,{speed:1.4,up:3,grav:-1,life:.5,size:.08});
   else spark(x,hy,z,T.accent,5,{speed:3,up:.6,grav:0,life:.22,size:.06})}
+/* ---------- ikon gudang di HUD: bangun / upgrade dengan konfirmasi ---------- */
+function whBtn(){const b=$('whb');if(!b)return;const on=!!WH;b.classList.toggle('off',!on);b.querySelector('i').textContent=on?WH.lv:'';b.setAttribute('aria-label',on?WHN[WH.lv-1]+', level '+WH.lv:'Gudang belum dibangun')}
+function whClose(){const q=$('whq');if(q)q.remove()}
+function whBusy(){return !!((GD.task&&(GD.task.type==='gudang'||GD.task.type==='whup'))||(GD.plan&&GD.plan.wh))}
+function whAsk(){
+  if($('whq')){whClose();return}if(S.over)return;let t,d,yes='';
+  if(whBusy()){t='Gudang sedang dikerjakan';d='Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.'}
+  else if(!WH){t='Bangun gudang?';d='Biaya '+costTxt([WHCOST,0])+'. Penjaga mencari bahan dulu kalau kurang, lalu membangun di tempat kosong yang dipilih acak.';yes='Ya, bangun'}
+  else if(WH.lv<4){const c=WHUP[WH.lv-1];t='Upgrade ke '+WHN[WH.lv]+'?';d='Biaya '+costTxt(c)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Penjaga mencari bahan dulu kalau kurang, lalu mengerjakan upgrade.';yes='Ya, upgrade'}
+  else{t=WHN[3];d='Gudang sudah level maksimal.'}
+  const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
+  q.innerHTML='<b>'+t+'</b><p>'+d+'</p><div>'+(yes?'<button class="btn" data-whq="0">Batal</button><button class="btn main" data-whq="1">'+yes+'</button>':'<button class="btn main" data-whq="0">Oke</button>')+'</div>';
+  q.addEventListener('click',e=>{const b=e.target.closest('[data-whq]');if(!b)return;if(b.dataset.whq==='1')whGo();else whClose()});
+  $('game').appendChild(q)}
+function whGo(){
+  whClose();if(S.over||whBusy())return;if(GD.st){say(ST[GD.st.type].s+'!');return}
+  if(!WH){whSpots();if(!WSPOT.length){say('Tidak ada tempat kosong, tebang pohon dulu');return}
+    const o=WSPOT[Math.floor(R()*WSPOT.length)];S.wp=o;WGH.position.set(o.x,0,o.z);S.wmode=true;S.fmode=false;
+    if(canPay([WHCOST,0]))gdAction('whplace');else if(planCost('whplace')){gdAction('plan:whplace');if(GD.plan)GD.plan.wh=1}else{S.wmode=false;say('Bahan tidak cukup');sheet()}}
+  else if(WH.lv<4){const c=WHUP[WH.lv-1];if(canPay(c))gdAction('whup');else if(planCost('whup')){gdAction('plan:whup');if(GD.plan)GD.plan.wh=1}else say('Bahan tidak cukup')}
+  whBtn()}
 function mkPetHouse(){
   const e=SAMP[NS],p=SAMP[Math.max(0,NS-10)];let dx=e.x-p.x,dz=e.z-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   let bx=e.x+dx*2,bz=e.z+dz*2,best=-1;for(const a of[0,.7,-.7,1.4,-1.4,2.1,-2.1]){const c=Math.cos(a),s2=Math.sin(a),x=e.x+(dx*c-dz*s2)*2,z=e.z+(dx*s2+dz*c)*2,sc=Math.min(pathDist(x,z),1.6)-(TREES.some(t=>t.lake&&Math.hypot(t.x-x,t.z-z)<1.5)||pads.some(o=>Math.hypot(o.x-x,o.z-z)<1)?3:0)-(Math.abs(x)>4.6?2:0)-(Math.abs(z)>11.5?2:0)-Math.abs(a)*.1;if(sc>best){best=sc;bx=x;bz=z}}
@@ -1946,7 +1973,7 @@ const MENARA=[],MCOST=[40,20];
 let WH=null;const BAG0=8,NOWH=8,BAGUP=4,WHCAP=[200,300,400,500],whCap=()=>WH?WHCAP[WH.lv-1]:1e9,whUsed=()=>GD.wood+GD.stone+GD.water,WHRES=40,whRoom=k=>{let r=whCap()-whUsed();for(const o of ['wood','stone','water'])if(o!==k&&(o!=='water'||hasLake()))r-=Math.max(0,WHRES-GD[o]);return Math.max(0,r)},WHCOST=5,WHUP=[[30,10],[40,30],[60,50]],WHN=['Gudang kecil','Gudang sedang','Gudang besar','Gudang raksasa'];
 const bagCap=()=>BAG0+BAGUP*((WH?WH.lv:1)-1)+wearN('tas');
 function upGudang(){
-  const c=WHUP[WH.lv-1];pay(c);WH.lv++;buildGudang();
+  const c=WHUP[WH.lv-1];pay(c);WH.lv++;buildGudang();whBtn();
   ring(WH.x,WH.z,.2,2,0xe8c66a,.5);spark(WH.x,.7,WH.z,0xe8c66a,20,{speed:2.5,up:3});banner(WHN[WH.lv-1]+'!','Gudang muat total '+whCap()+' · tas '+bagCap());jingle([392,523,659,784],80,'triangle',.05);
 }
 const bagFull=()=>WH?GD.carry>=bagCap():GD.wood+GD.stone+GD.water>=NOWH+wearN('tas');
@@ -1981,7 +2008,7 @@ function buildGudang(){
 }
 function mkGudang(px,pz){
   const g=new THREE.Group(),x=px==null?GD.x:px,z=pz==null?GD.z-.75:pz;g.position.set(x,0,z);
-  MAPG.add(g);WH={x,z,g,lv:1,wh:true};buildGudang();  blob(.75,g);MAPG.add(g);WH={x,z,g,lv:1,wh:true};GD.carry=0;GD.co=[];ring(x,z,.2,1.8,0xe8c66a,.5);spark(x,.6,z,0xc9a15c,18,{speed:2.5,up:3});banner('Gudang berdiri!','Bawa bahan ke gudang tiap tas penuh');jingle([392,523,659,784],80,'triangle',.05);
+  MAPG.add(g);WH={x,z,g,lv:1,wh:true};buildGudang();  blob(.75,g);MAPG.add(g);WH={x,z,g,lv:1,wh:true};GD.carry=0;GD.co=[];ring(x,z,.2,1.8,0xe8c66a,.5);spark(x,.6,z,0xc9a15c,18,{speed:2.5,up:3});whBtn();banner('Gudang berdiri!','Bawa bahan ke gudang tiap tas penuh');jingle([392,523,659,784],80,'triangle',.05);
 }
 function updateTrees(dt){
   for(const t of TREES){if(!t.gone||!t.stump||t.tower||(GD.task&&GD.task.tree===t)||(GD.plan&&GD.plan.tree===t))continue;t.regrow-=dt;
@@ -2536,7 +2563,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
   $('overlay').hidden=false;M.scrollTop=0;
   if(CHREV){const c=CHREV;CHREV=0;chReveal(c)}
 }
-function endGame(win){
+function endGame(win){whClose();
   S.over=true;S.pause=false;S.active=false;S.sel=null;S.gd=false;S.fsel=null;S.stsel=null;S.fmode=false;GHOST.visible=false;hud();sheet();
   if(ACT.length)saveGD();let gain=0,egg='';let buka='',newCh=0;if(win&&mapIdx>=GD.prog&&mapIdx<MAPS.length-1){GD.prog=mapIdx+1;if((MAPS[mapIdx+1].ch||1)!==(MAP.ch||1))newCh=MAPS[mapIdx+1].ch;buka=' Peta '+MAPS[mapIdx+1].name+((MAPS[mapIdx+1].ch||1)!==(MAP.ch||1)?' (Chapter '+MAPS[mapIdx+1].ch+')':'')+' terbuka!'}
   if(win){gain=Math.round(S.lives*5*MAP.lvl*CHM(1.5,2));GD.money+=gain;egg=eggRoll();saveGD()}
@@ -2590,6 +2617,7 @@ $('homebtn').addEventListener('click',()=>{const b=$('homebtn');if(S.over)return
   showMenu('Penjaga Rimba','');beep(330,.1,'triangle',.05,-120)});
 $('seachip').addEventListener('click',()=>banner('Musim '+SEA(WX.sea).n,SEA(WX.sea).txt));
 $('speed').addEventListener('click',()=>{S.speed=S.speed%3+1;$('speed').textContent='x'+S.speed});
+$('whb').addEventListener('click',whAsk);
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;$('sndw').style.display=soundOn?'':'none';hsetSync();if(soundOn)beep(660,.08,'sine',.12)});
 $('mus').addEventListener('click',()=>{musicOn=!musicOn;$('musx').style.display=musicOn?'none':'';if(MG)MG.gain.value=musicOn?.6:0;if(musicOn)startMusic();hsetSync()});
 $('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.pwa){pwaAct();return}if(b.dataset.set){$(b.dataset.set).click();return}if(b.dataset.akun){akunAct(b.dataset.akun);return}if(b.dataset.kol){showKoleksi(b.dataset.kol);return}if(b.dataset.kc){showKartu(b.dataset.kc);return}if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
@@ -2814,7 +2842,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
