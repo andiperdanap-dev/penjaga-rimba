@@ -890,10 +890,67 @@ function sandSkill(e,dt){
   else{e.sk=9;ring(e.x,e.z,.4,4.5,0xe8c66a,.8);ring(e.x,e.z,.2,3,0xfff0c0,.6);spark(e.x,.5,e.z,0xe8c66a,40,{speed:5,up:3,size:.12});stunNear(e.x,e.z,4.5,1.2,true);e.hp=Math.min(e.max,e.hp+e.max*.04);
     spawn('heal',Math.max(e.dmin,e.d-.8),e.br);floatText(e.x,e.size*2.5,e.z,'Badai Pasir!','#ffe6a0');shake(.3);beep(90,.5,'sawtooth',.06,-20)}
 }
+const RIMBA1={fast:1,tank:1,bat:1,hop:1,heal:1};
+function rimbaBody(kind,model,mat,s,K,wings){
+  const PI=Math.PI,c0=new THREE.Color(K.color),dk=lam(c0.clone().multiplyScalar(.62).getHex()),lt=lam(c0.clone().lerp(new THREE.Color(0xffffff),.5).getHex()),pink=lam(0xf59ab5);
+  const P=(g,m,sx,sy,sz,x,y,z,rx,ry,rz)=>{const o=part(g,m,s*sx,s*sy,s*sz,s*x,s*y,s*z,model);if(rx||ry||rz)o.rotation.set(rx||0,ry||0,rz||0);return o};
+  const eye=(x,y,z,r,brow)=>{for(const d of[-1,1]){P(G.sph,eyeW,r,r*1.1,r*.55,d*x,y,z);P(G.sph,eyeB,r*.55,r*.62,r*.4,d*x*.96,y-r*.1,z+r*.4);P(G.sph,eyeW,r*.16,r*.16,r*.1,d*x*.96+r*.2,y+r*.22,z+r*.72);if(brow)P(G.box,eyeB,r*1.7,r*.36,r*.3,d*x,y+r*1.05,z+r*.2,0,0,d*.45)}};
+  let body;
+  if(kind==='fast'){ /* kadal petir */
+    body=P(G.sph,mat,.62,.58,1.05,0,.72,-.05);P(G.sph,lt,.5,.4,.9,0,.55,0);
+    P(G.sph,mat,.6,.55,.62,0,.95,.72);P(G.cone,mat,.3,.55,.3,0,.86,1.3,PI/2);P(G.sph,eyeB,.22,.05,.3,0,.72,1.05);
+    eye(.34,1.1,1.0,.2,true);
+    for(let i=0;i<4;i++)P(G.cone,goldM,.09,.5-.07*i,.22,0,1.32-.09*i,.35-.4*i,-.5);
+    P(G.box,goldM,.14,.12,.5,0,.75,-1.2,.55);P(G.box,goldM,.14,.12,.5,0,.98,-1.55,-.6);P(G.cone,goldM,.16,.45,.16,0,.86,-1.95,-PI/2);
+    for(const d of[-1,1]){P(G.cone,dk,.14,.75,.14,d*.4,1.38,.3,-1.1,0,-d*.3);P(G.box,dk,.06,.07,.7,d*.6,.82,-.1);P(G.box,dk,.06,.07,.45,d*.57,.62,-.25);
+      for(const z of[.5,-.55]){P(G.sph,mat,.2,.3,.22,d*.52,.4,z);P(G.sph,dk,.2,.13,.3,d*.56,.12,z+.12)}}
+  }else if(kind==='tank'){ /* kura-kura batu */
+    const stone=lam(0x565e69),moss=lam(0x6fae4a);
+    body=P(G.sph,mat,1,.72,1.05,0,.82,-.05);P(G.cyl,dk,1.06,.16,1.1,0,.5,-.05);P(G.sph,lt,.9,.35,.95,0,.42,-.05);
+    P(G.box,stone,.6,.2,.6,0,1.46,-.05,0,.4,0);for(let i=0;i<6;i++){const a=i/6*TAU+.3;P(G.box,stone,.44,.2,.44,Math.cos(a)*.66,1.14,Math.sin(a)*.68-.05,0,-a,0)}
+    P(G.sph,moss,.3,.08,.3,.25,1.58,.1);P(G.sph,moss,.24,.08,.24,-.62,1.26,-.35);P(G.sph,moss,.2,.07,.2,.5,1.28,-.6);
+    for(let i=0;i<3;i++)P(G.cone,hornM,.13,.38,.13,0,1.72-.24*i,-.05-.5*i,-.35*i);
+    P(G.sph,lt,.42,.4,.44,0,.64,1.05);P(G.box,dk,.82,.15,.22,0,.93,1.24);eye(.2,.74,1.38,.13,false);P(G.box,eyeB,.4,.04,.05,0,.47,1.44);
+    P(G.cone,dk,.14,.4,.14,0,.5,-1.15,-PI/2);
+    for(const d of[-1,1]){P(G.cone,hornM,.07,.22,.07,d*.2,.52,1.42);
+      for(const z of[.6,-.65]){P(G.cyl,dk,.26,.42,.26,d*.72,.21,z);for(let i=-1;i<2;i++)P(G.sph,hornM,.07,.07,.07,d*.72+i*.14,.07,z+.25)}}
+  }else if(kind==='bat'){ /* kelelawar */
+    body=P(G.sph,mat,.72,.8,.66,0,.85,0);P(G.sph,lt,.5,.5,.3,0,.68,.42);
+    eye(.3,1.04,.58,.2,true);P(G.sph,pink,.1,.08,.08,0,.86,.68);P(G.sph,eyeB,.24,.08,.1,0,.72,.58);
+    for(const d of[-1,1]){P(G.cone,mat,.3,.9,.2,d*.45,1.75,0,0,0,-d*.3);P(G.cone,pink,.17,.6,.1,d*.45,1.7,.1,0,0,-d*.3);
+      P(G.cone,eyeW,.05,.2,.05,d*.14,.64,.62,PI);P(G.sph,dk,.12,.2,.12,d*.25,.1,0);
+      const w0=new THREE.Group();w0.position.set(d*s*.55,s*1.05,0);w0.userData.s=d;model.add(w0);wings.push(w0);
+      const w=new THREE.Group();w.rotation.x=-1.15;w0.add(w);
+      part(G.cyl,dk,s*.05,s*1.5,s*.05,d*s*.75,s*.04,s*.2,w).rotation.z=PI/2;
+      for(let i=0;i<3;i++){const r=.52-.08*i,x=d*s*(.4+i*.5);part(G.sph,mat,s*r,s*.05,s*r,x,0,-s*(.12+.04*i),w);
+        part(G.cone,mat,s*.16,s*.5,s*.03,x,0,-s*(.6+.02*i),w).rotation.x=-PI/2;part(G.cone,hornM,s*.05,s*.18,s*.05,x+d*s*.2,s*.1,s*.22,w)}}
+  }else if(kind==='hop'){ /* katak */
+    const pad=lam(0x3f8f3a);
+    body=P(G.sph,mat,.95,.7,1,0,.62,0);P(G.sph,lt,.8,.5,.75,0,.46,.3);
+    P(G.sph,eyeB,.6,.04,.2,0,.64,.84);P(G.sph,pink,.12,.05,.14,.25,.58,.98);
+    eye(.48,1.26,.62,.26,false);
+    P(G.cyl,pad,.5,.04,.5,0,1.34,-.3,-.15);P(G.sph,pink,.14,.12,.14,.12,1.46,-.3);P(G.sph,goldM,.06,.06,.06,.12,1.56,-.3);
+    P(G.sph,dk,.16,.06,.16,-.45,1.1,-.55);P(G.sph,dk,.13,.05,.13,.5,1.02,-.6);P(G.sph,dk,.12,.05,.12,0,1.05,-.82);
+    for(const d of[-1,1]){P(G.sph,mat,.36,.36,.36,d*.48,1.2,.4);P(G.sph,dk,.38,.2,.38,d*.48,1.42,.36,0,0,d*.3);
+      P(G.sph,mat,.42,.5,.62,d*.9,.5,-.35,0,0,d*.2);P(G.sph,dk,.2,.16,.7,d*1,.14,.1);P(G.sph,dk,.34,.08,.3,d*1,.08,.7);
+      for(let i=-1;i<2;i++)P(G.sph,goldM,.08,.07,.08,d*1+i*.2,.08,.95-Math.abs(i)*.08);
+      P(G.sph,mat,.16,.36,.16,d*.6,.3,.75);P(G.sph,dk,.2,.07,.2,d*.6,.07,.9)}
+  }else{ /* jamur penyembuh */
+    const cream=lam(0xfff1d6),green=lam(0x7ed957),gl=bas(0x7ed957);
+    P(G.sph,cream,.62,.7,.6,0,.62,0);
+    body=P(G.sph,mat,1.05,.62,1.05,0,1.3,0);P(G.cyl,lt,.95,.08,.95,0,1.08,0);
+    for(let i=0;i<6;i++){const a=i/6*TAU+.5;P(G.sph,eyeW,.2,.1,.2,Math.cos(a)*.62,1.76,Math.sin(a)*.62)}P(G.sph,eyeW,.26,.1,.26,0,1.89,0);
+    P(G.box,gl,.34,.1,.06,0,1.38,1.02);P(G.box,gl,.1,.34,.06,0,1.38,1.02);
+    P(G.cyl,green,.04,.3,.04,0,2.05,0);
+    eye(.24,.74,.5,.16,true);P(G.sph,eyeB,.1,.06,.06,0,.5,.58);
+    for(const d of[-1,1]){P(G.sph,green,.22,.05,.12,d*.2,2.22,0,0,0,d*.5);P(G.sph,mat,.1,.07,.05,d*.42,.56,.46);
+      P(G.sph,cream,.14,.26,.14,d*.62,.55,.15,0,0,d*.5);P(G.sph,dk,.24,.12,.3,d*.28,.08,.15)}
+  }
+  return body}
 function buildEnemy(kind){
   const K=KINDS[kind],root=new THREE.Group(),model=new THREE.Group(),wings=[];root.add(model);
   const ch=MAP.ch||1,mat=lam(ch===3?DC[kind]:ch===2?0xb9ae93:K.color),s=K.size;let body;
-  if(ch===3)body=sandBody(kind,model,mat,s,K,wings);else if(ch===2)body=skelBody(kind,model,mat,s,K,wings);else{
+  if(ch===3)body=sandBody(kind,model,mat,s,K,wings);else if(ch===2)body=skelBody(kind,model,mat,s,K,wings);else if(RIMBA1[kind])body=rimbaBody(kind,model,mat,s,K,wings);else{
   body=part(G.sph,mat,s,s*.85,s,0,s*.8,0,model);
   for(const sd of[-1,1]){
     part(G.sph,eyeW,s*.26,s*.28,s*.14,sd*s*.36,s*.95,s*.82,model);part(G.sph,eyeB,s*.14,s*.16,s*.1,sd*s*.34,s*.92,s*.93,model);
