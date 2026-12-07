@@ -630,7 +630,7 @@ function loadMap(idx){
       o.plus=new THREE.Group();part(G.box,rim,.3,.02,.08,0,.1,0,o.plus);part(G.box,rim,.08,.02,.3,0,.1,0,o.plus);g.add(o.plus);MAPG.add(g);o.group=g})}
   if(M.ship){const wd=new THREE.Color(0x8a5a2b),wd2=new THREE.Color(0x6b4220),ir=new THREE.Color(0x34343c),sail=new THREE.Color(0xf4ecd6),red=new THREE.Color(0xe8456b);
     const free=(x,z)=>z<8.6&&!pads.some(o=>Math.hypot(o.x-x,o.z-z)<.8);
-    for(let z=-9.6;z<10.2;z+=1.1)for(const sd of[-1,1]){const x=sd*(deckW(z)-.3);if(!free(x,z)||rnd()<.3)continue;const k=rnd();
+    for(let z=-9.6;z<10.2;z+=1.1)for(const sd of[-1,1]){const x=sd*(deckW(z)-.3);if(!free(x,z)||rnd()<.3||CN_SLOTS.some(q=>q[0]===sd&&Math.abs(q[1]-z)<.9))continue;const k=rnd()*.65;
       if(k<.35){add(L.trunk,x,.22,z,.19,.44,.19,wd);add(L.trunk,x,.11,z,.205,.05,.205,ir);add(L.trunk,x,.33,z,.205,.05,.205,ir)}
       else if(k<.65){const q=.3+rnd()*.12;add(L.bx,x,q/2,z,q,q,q,wd2);add(L.bx,x,q/2,z,q*1.03,q*.14,q*1.03,wd)}
       else{add(L.trunk,x+sd*.06,.2,z,.1,.42,.1,ir,new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,sd*Math.PI/2)));add(L.bx,x-sd*.08,.09,z,.3,.18,.32,wd2)}}
@@ -1827,7 +1827,7 @@ function merchantArrive(){
   MER.g=buildMerchant();MER.g.position.set(MER.x,0,MER.z);scene.add(MER.g);
   banner('Pedagang datang!','Ketuk gerobaknya untuk belanja · hanya 45 detik');jingle([392,523,659,784],100,'triangle',.06);
 }
-function updateMerchant(dt){
+function updateMerchant(dt){if(MAP.ship)return;
   if(MER.state===0){if(S.active&&S.wave>=MER.wave){MER.delay-=dt;if(MER.delay<=0)merchantArrive()}return}
   if(MER.state>2)return;
   const dx=MER.tx-MER.x,dz=MER.tz-MER.z,d=Math.hypot(dx,dz);
@@ -2460,7 +2460,7 @@ function planStep(){
   if(GD.auto!==k){GD.auto=k;hudGD()}return false;
 }
 function freeStump(){let b=null,bd=1e9;for(const t of TREES){if(!t.gone||!t.stump||t.tower)continue;const d=Math.hypot(t.x-GD.x,t.z-GD.z);if(d<bd){bd=d;b=t}}return b}
-function gdAction(a){
+function gdAction(a){if(a==='cnclose'){S.stsel=null;sheet();return}if(a==='cnup'||a==='cnbuild'){cnAct(a);return}
   if(a==='menaraGD'){const t=freeStump();if(!t)return;S.stsel=t;S.gd=false;a='menara'}
   if(a.indexOf('plan:')===0){const b=a.slice(5),c=planCost(b);
     if(c){const st={stsel:S.stsel,fsel:S.fsel,wp:S.wp,fd:S.fd,wm:S.wmode,fm:S.fmode};
@@ -2692,7 +2692,7 @@ function showRiset(tab,fk){tab=tab==='h'?'h':'m';const M=$('modal');M.className=
   const r=fk&&M.querySelector('[data-rs="'+tab+':'+fk+'"]');if(r){r.closest('.rsrow').classList.add('rshl');r.closest('.rsrow').scrollIntoView({block:'center'})}else M.scrollTop=0}
 function shipHome(){const i=SHIPI,lock=GD.prog<1,b=GD.endless|0;
   return '<div class="chap"><b>Pelayaran Tanpa Akhir</b><span>'+(lock?'terkunci':'mode tanpa akhir · rekor '+b+' gelombang')+'</span></div><div class="hmaps cship"><button class="hmap'+(lock?' lock':'')+'" data-map="'+i+'"'+(lock?' disabled':'')+'>'+mapPrev(i)
-    +'<span class="hm"><b>Pelayaran</b><em>⚓ Rekor: gelombang '+b+'</em><small>'+(lock?'🔒 Tamatkan '+MAPS[0].name+' dulu':'Monster laut berenang dan menyerang lambung kapal, sebagian memanjat ke geladak. Lindungi mesin kapal. Hero berjalan di geladak dan jarak serangnya +25%.')+'</small><small class="pegg">Hadiah uang naik setiap gelombang yang dilewati</small></span></button></div>'}
+    +'<span class="hm"><b>Pelayaran</b><em>⚓ Rekor: gelombang '+b+'</em><small>'+(lock?'🔒 Tamatkan '+MAPS[0].name+' dulu':'Monster laut berenang dan menyerang lambung kapal, sebagian memanjat ke geladak. Lindungi mesin kapal dengan hero dan meriam kapal.')+'</small><small class="pegg">Hadiah uang naik setiap gelombang yang dilewati</small></span></button></div>'}
 function rsHome(){const n=Object.keys(MK).filter(k=>rsFound(k)&&rsLv(k)<RS_MAX&&GD.money>=RS_PR[rsLv(k)]).length+RH_K.filter(k=>rhFound(k)&&rhLv(k)<RS_MAX&&GD.money>=RS_PR[rhLv(k)]).length;
   return '<div class="hakun hkol"><i class="hic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 6h10M20.5 6v12L10 36.5A4 4 0 0 0 13.5 42.5h21A4 4 0 0 0 38 36.5L27.5 18V6" fill="#fff6df" stroke="#2c2118" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.3 29h19.4l4 7.3A2.6 2.6 0 0 1 35.4 40H12.6a2.6 2.6 0 0 1-2.3-3.7z" fill="#a35fe0"/><circle cx="19" cy="34.5" r="2.2" fill="#fff" opacity=".85"/><circle cx="26.5" cy="32" r="1.5" fill="#fff" opacity=".85"/><circle cx="30" cy="36" r="1.2" fill="#fff" opacity=".8"/><circle cx="33" cy="15" r="3" fill="#ffc93c" stroke="#2c2118" stroke-width="1.8"/><circle cx="38.5" cy="8.5" r="2" fill="#7df9ff" stroke="#2c2118" stroke-width="1.6"/><path d="M30.5 22.5l5-3" stroke="#2c2118" stroke-width="1.6" stroke-linecap="round" opacity=".5"/></svg></i><span><b>Riset menara &amp; hero</b>Menara '+rsTotal()+'/'+Object.keys(MK).length*RS_MAX+' · Hero '+rhTotal()+'/'+RH_K.length*RS_MAX+(n?' · <u>'+n+' bisa diriset</u>':'')+'</span><button data-ris="m">Buka</button></div>'}
 /* pasang menara hasil riset langsung (tanpa dibangun Penjaga) */
@@ -2776,7 +2776,7 @@ function updateMenara(dt){
 }
 const NSEL={nestsel:true};
 function nestSheet(){
-  if(MAP.ship)return '<div class="info" style="display:block"><div class="txt"><h2>Mesin kapal</h2><div class="stats">Darah kapal '+Math.max(0,S.lives)+' / '+SHIP_HP+'</div></div></div><div class="hint">Monster laut menggigit lambung kapal dari air, sebagian memanjat ke geladak untuk menyerang hero dan mesin. Penjaga memperbaiki kapal sendiri saat diam, lebih cepat kalau berdiri di dekat mesin.</div>';
+  if(MAP.ship)return '<div class="info" style="display:block"><div class="txt"><h2>Mesin kapal</h2><div class="stats">Darah kapal '+Math.max(0,S.lives)+' / '+SHIP_HP+'</div></div><div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn" data-gd="cnclose">Tutup</button></div></div><div class="hint">Monster laut menggigit lambung kapal dari air, sebagian memanjat ke geladak untuk menyerang hero dan mesin. Saat diam, Penjaga berlari ke bagian kapal yang rusak dan memperbaikinya dengan palu.</div>';
   return '<div class="info" style="display:block"><div class="txt"><h2>Sarang telur</h2><div class="stats">Telur selamat '+S.lives+' · belum ada pagar sarang<br>Kayu '+GD.wood+' · Batu '+GD.stone+(hasLake()?' · Air '+GD.water:'')+'</div></div>'
     +'<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn evo" data-gd="nest"'+(GD.wood<NEST_W?' disabled':'')+'>Pasang pagar sarang · '+NEST_W+' kayu</button></div></div>'
     +'<div class="hint">Pagar sarang melingkari telur dan daya tahannya 2× pagar jalan. Penjaga memasangnya 30 detik. Setelah terpasang, ketuk telur lagi untuk upgrade: '+FT.map(q=>q.n).join(', ')+', atau untuk memperbaikinya.</div>';
@@ -2790,7 +2790,7 @@ function gudangSheet(){
 }
 function stumpSheet(t){
   if(t.wh)return gudangSheet();
-  if(t.nestsel)return nestSheet();
+  if(t.cannon)return cannonSheet(t);if(t.nestsel)return nestSheet();
   if(t.mn)return menaraSheet(t);
   return '<div class="info" style="display:block"><div class="txt"><h2>Tunggul pohon</h2><div class="stats">Pohon tumbuh lagi dalam sekitar '+Math.max(1,Math.ceil(t.regrow))+' detik<br>Kayu '+GD.wood+' · Batu '+GD.stone+(hasLake()?' · Air '+GD.water:'')+'</div></div>'
     +'<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn evo" data-gd="menara"'+(canPay(MCOST)&&MENARA.length<3?'':' disabled')+'>Bangun menara · '+costTxt(MCOST)+'</button></div></div>'
@@ -2857,7 +2857,7 @@ function updateGD(dt){
   if(GD.st){const s=GD.st;s.t-=dt;GD.task=null;
     if(s.type==='monkey'){s.n-=dt;if(s.n<=0){s.n=.45+R()*.5;GD.tx=clamp(GD.x+(R()*2-1)*2.6,-4.4,4.4);GD.tz=clamp(GD.z+(R()*2-1)*2.6,-10.5,10.5)}}else{GD.tx=GD.x;GD.tz=GD.z}
     if(s.t<=0){cure();say('Pulih!');hudGD()}else{const k=Math.ceil(s.t);if(k!==s.k){s.k=k;hudGD()}}}
-  const dx=GD.tx-GD.x,dz=GD.tz-GD.z,dist=Math.hypot(dx,dz),sp=(2.6+.12*GD.lv)*(1+wear('jalan'));let moving=false,working=false;
+  const dx=GD.tx-GD.x,dz=GD.tz-GD.z,dist=Math.hypot(dx,dz),sp=(2.6+.12*GD.lv)*(1+wear('jalan'))*(GD.run?1.7:1);let moving=false,working=false;
   if(dist>.04){const st=Math.min(dist,sp*dt);GD.x+=dx/dist*st;GD.z+=dz/dist*st;GD.g.rotation.y=angLerp(GD.g.rotation.y,Math.atan2(dx,dz),.3);moving=true}
   else if(GD.task){const k=GD.task;working=true;GD.work+=dt;
     if(k.type==='chop'){const t=k.tree;GD.g.rotation.y=angLerp(GD.g.rotation.y,Math.atan2(t.x-GD.x,t.z-GD.z),.3);
@@ -2912,7 +2912,7 @@ function gdSheet(){
   h+='</div></div>';
   if(S.wmode&&!WH)return h+'<div class="skill"><b>Letak gudang</b><br>Lingkaran hijau adalah tempat yang bisa dipakai ('+WSPOT.length+' tempat). Ketuk salah satu untuk memindahkan bayangan gudang, lalu tekan Bangun di sini. Penjaga akan berjalan ke sana dan membangun 8 detik.</div>';
   if(S.fmode)return h+'<div class="skill"><b>Letak pagar</b><br>Bayangan biru dengan panah merah di jalan adalah letak persisnya. Ketuk atau geser di jalan untuk memindahkannya, lalu tekan Pasang di sini. Titik hijau di jalan = bisa dipasang, titik merah = tidak bisa (terlalu dekat gua, sarang, atau pagar lain).</div>';
-  if(MAP.ship)return h+gdCards()+wearRow()+'<div class="hint">Ketuk geladak untuk berjalan. Saat diam, Penjaga memperbaiki kapal pelan-pelan, lebih cepat kalau berdiri di dekat mesin. Penjaga juga menyerang monster dalam jangkauan senjatanya.</div>';
+  if(MAP.ship)return h+gdCards()+wearRow()+'<div class="hint">Ketuk geladak untuk berjalan. Saat diam, Penjaga berlari ke bagian kapal yang rusak dan memperbaikinya dengan palu. Penjaga juga menyerang monster dalam jangkauan senjatanya.</div>';
   return h+gdCards()+wearRow()+'<div class="opts"><button class="opt'+(GD.auto==='wood'?' on':'')+'" data-gd="autoW">Auto kayu'+(GD.auto==='wood'?' · aktif':'')+'</button><button class="opt'+(GD.auto==='stone'?' on':'')+'" data-gd="autoS">Auto batu'+(GD.auto==='stone'?' · aktif':'')+'</button>'+(hasLake()?'<button class="opt'+(GD.auto==='water'?' on':'')+'" data-gd="autoA"'+(WH?'':' disabled')+'>Auto air'+(WH?GD.auto==='water'?' · aktif':'':' · butuh gudang')+'</button>':'')+(WH?'<button class="opt" data-gd="drop"'+(GD.carry?'':' disabled')+'>Simpan ke gudang</button>':'')+'</div>'
     +'<div class="hint">Ketuk tanah untuk berjalan, ketuk pohon atau batu untuk mengambil bahan'+(hasLake()?' (danau untuk air, butuh gudang)':'')+'. Gudang, pagar sarang, dan menara dibangun lewat ikon di atas layar.</div>';
 }
@@ -3060,7 +3060,9 @@ function shipEnemy(e,dt){
     if(k>=1){e.jmp=null;e.st2='deck';ring(e.x,e.z,.1,.8,0xe9f7ff,.4);spark(e.x,.1,e.z,0x9fe0ff,8,{speed:1.6,up:1.6,size:.07})}}
   else if(e.st2==='swim'){py=-.32+Math.sin(S.time*3+e.ph)*.05;const sd=e.x<0?-1:1,hz=clamp(e.z,-11.6,10.6),hx=sd*(deckW(hz)+.42+e.size*.45);
     if(go(hx,hz,sp*.85)<.12){if(CLIMB[e.kind]&&!e.big){const tz=clamp(e.z,-9.5,9.4),hp=e.kind==='hop';e.jmp={t:0,T:hp?.75:1.7,sx:e.x,sz:e.z,tx:sd*(deckW(tz)-.5),tz,y0:-.32,y1:0,h:hp?1.6:.45};floatText(e.x,.9,e.z,hp?'Lompat!':'Memanjat!','#cfeeff')}else e.st2='hull'}}
-  else if(e.st2==='hull'){py=-.3+Math.sin(S.time*3+e.ph)*.04;ry=e.x<0?Math.PI/2:-Math.PI/2;e.atk=.15;e.shT=(e.shT==null?.6:e.shT)-dt;
+  else if(e.st2==='hull'){py=-.3+Math.sin(S.time*3+e.ph)*.04;ry=e.x<0?Math.PI/2:-Math.PI/2;e.atk=.15;
+    if(e.kind==='boss'){e.hT=(e.hT||0)+dt;if(e.hT>7){const sd=e.x<0?-1:1,tz=clamp(e.z,-7,7);e.atk=0;e.jmp={t:0,T:3.2,sx:e.x,sz:e.z,tx:sd*(deckW(tz)-1),tz,y0:-.3,y1:0,h:.6};
+      floatText(e.x,2.6,e.z,'Kraken naik ke kapal!','#ffb0d8');shake(.35);beep(70,.6,'sawtooth',.07,-20);spark(e.x,.1,e.z,0x9fe0ff,30,{speed:3,up:3,size:.1})}}e.shT=(e.shT==null?.6:e.shT)-dt;
     if(e.shT<=0){e.shT=e.kind==='boss'?2.8:2.2;shipHit(e.kind==='boss'?3:e.kind==='mini'?2:1,e.x*.8,e.z)}}
   else{const air=e.st2==='air';py=air?.9+Math.sin(S.time*4+e.ph)*.12:0;let tg=null,bd=air?99:6;
     for(const t of towers){if(t.evo)continue;const d=Math.hypot(t.pad.x-e.x,t.pad.z-e.z);if(d<bd){bd=d;tg=t}}
@@ -3079,7 +3081,14 @@ function shipEnemy(e,dt){
   if(e.atk>0){e.atk-=dt;monAtk(e,dt,mpy)}else if(e.ap)monAtkEnd(e);
   if(e.hit>0){e.hit-=dt;e.mat.emissive.setHex(0xffffff)}else e.mat.emissive.setHex(e.slowT>0?0x1b4f9c:e.buff>1?0x8a4300:e.gold?0x7a5c00:0x000000);
   const r=clamp(e.hp/e.max,0,1);e.fg.scale.x=e.bw*r;e.fg.material.color.setHex(r>.5?0x6fe05a:r>.25?0xffc93c:0xe8456b);return false}
-function shipHit(n,x,z,txt){S.lives-=n;hudGD();shake(n>2?.35:.15);beep(130,.22,'sawtooth',.06,-60);spark(x,.3,z,0xa0703c,6+n*3,{speed:2,up:2.2,size:.08});floatText(x,1.5,z,(txt?txt+' ':'')+'-'+n,'#ffb0a0');hud()}
+function shipSpot(n,x,z,eng){const E=SAMP[NS];let sx,sz,fx,fz;
+  if(eng){sx=E.x+(R()-.5)*.8;sz=E.z-.95;fx=E.x;fz=E.z}else{sz=clamp(z,-10.5,9.2);const sd=x<0?-1:1;sx=sd*(deckW(sz)-.42);fx=sd*9;fz=sz}
+  const L=S.spots||(S.spots=[]);const o=L.find(q=>Math.hypot(q.x-sx,q.z-sz)<1.3);if(o){o.n+=n;return}
+  if(L.length>=12){L[L.length-1].n+=n;return}
+  const m=new THREE.Group();m.position.set(eng?sx:sd2(sx)*(deckW(sz)-.1),.02,sz);part(G.box,lam(0x2a1a10),.34,.05,.3,0,0,0,m);for(let i=0;i<3;i++)part(G.box,lam(0xc9a15c),.05,.04,.26,(i-1)*.1,.04,0,m).rotation.y=(i-1)*.6;
+  MAPG.add(m);L.push({x:sx,z:sz,fx,fz,n,m})}
+const sd2=x=>x<0?-1:1;
+function shipHit(n,x,z,txt){S.lives-=n;hudGD();if(MAP.ship)shipSpot(n,x,z,txt==='Mesin');shake(n>2?.35:.15);beep(130,.22,'sawtooth',.06,-60);spark(x,.3,z,0xa0703c,6+n*3,{speed:2,up:2.2,size:.08});floatText(x,1.5,z,(txt?txt+' ':'')+'-'+n,'#ffb0a0');hud()}
 function seaSkill(e,dt){const k=e.kind;
   if(e.shell>0){e.shell-=dt;e.buff*=.35;if(e.shell<=0)floatText(e.x,e.size*2.2,e.z,'Keluar!','#bff7d0')}
   if(k==='fast'||k==='mini'){const m=k==='mini';if(e.dash>0){e.dash-=dt;e.buff*=m?2.4:2.1;if(R()<dt*14)spark(e.x,.2,e.z,0x9fe0ff,1,{speed:1,up:.8,size:.07});return}
@@ -3091,15 +3100,68 @@ function seaSkill(e,dt){const k=e.kind;
   if(k==='boss'&&!e.jmp){e.sk-=dt;if(e.sk<=0){e.sk=7;shipHit(3,e.x,e.z,'Tentakel!');ring(e.x,e.z,.4,3.4,0xc77dff,.6);spark(e.x,.4,e.z,0xc77dff,24,{speed:4,up:3,size:.12});if(S.lives<=0&&!S.over)endGame(false)}}
 }
 /* kapal: laut bergerak, asap saat rusak, Penjaga tetap di geladak, hero berjalan melindungi kapal */
+/* Penjaga berlari ke sisi kapal yang rusak lalu mengetoknya dengan palu */
+function shipRepair(dt){const L=S.spots||(S.spots=[]);
+  if(S.lives>=SHIP_HP){for(const q of L)MAPG.remove(q.m);L.length=0}
+  else if(!L.length)shipSpot(SHIP_HP-S.lives,0,0,true);
+  let R0=GD.rep;
+  if(R0&&(!L.includes(R0.q)||Math.hypot(GD.tx-R0.q.x,GD.tz-R0.q.z)>.05)){GD.rep=R0=null;GD.run=false;if(GD.arm)GD.arm.rotation.x=0;if(GD.body)GD.body.rotation.x=0}
+  const idle=!GD.task&&!GD.st&&!GD.plan&&Math.hypot(GD.tx-GD.x,GD.tz-GD.z)<.05;
+  if(!R0&&idle&&L.length&&S.lives<SHIP_HP){let q=null,bd=1e9;for(const o of L){const d=Math.hypot(o.x-GD.x,o.z-GD.z);if(d<bd){bd=d;q=o}}GD.rep=R0={q,t:0};GD.tx=q.x;GD.tz=q.z;GD.run=true}
+  if(!GD.ham){const h=new THREE.Group(),wd=lam(0x8a5a2b),ir=lam(0x6b7380);part(G.cyl,wd,.025,.36,.025,0,-.18,0,h);part(G.box,ir,.16,.08,.08,0,-.36,.04,h);h.position.set(0,-.25,.06);h.rotation.x=-1.3;(GD.arm||GD.g).add(h);h.visible=false;GD.ham=h}
+  const at=R0&&Math.hypot(GD.x-R0.q.x,GD.z-R0.q.z)<.06;GD.ham.visible=!!at;
+  if(!R0){GD.run=false;return}
+  if(!at)return;GD.run=false;const q=R0.q;R0.t+=dt;
+  GD.g.rotation.y=angLerp(GD.g.rotation.y,Math.atan2(q.fx-GD.x,q.fz-GD.z),.3);
+  const w=Math.max(0,Math.sin(R0.t*11));if(GD.arm)GD.arm.rotation.x=-2.3+2*w;if(GD.body)GD.body.rotation.x=.28*w;
+  const hk=Math.floor(R0.t*11/TAU);if(hk!==R0.hk){R0.hk=hk;const hx=GD.x+Math.sin(GD.g.rotation.y)*.45,hz=GD.z+Math.cos(GD.g.rotation.y)*.45;
+    beep(820+R()*260,.045,'square',.03,-200);spark(hx,.15,hz,R()<.5?0xffe066:0xc9a15c,5,{speed:1.6,up:1.8,size:.06});if(hk%2===0)ring(hx,hz,.1,.45,0xffe066,.35);
+    S.lives=Math.min(SHIP_HP,S.lives+1);q.n--;hud();hudGD();
+    if(q.n<=0||S.lives>=SHIP_HP){MAPG.remove(q.m);L.splice(L.indexOf(q),1);floatText(GD.x,1.7,GD.z,'Beres!','#8fe388');GD.rep=null;if(GD.arm)GD.arm.rotation.x=0;if(GD.body)GD.body.rotation.x=0}}}
+/* meriam kapal: menembak monster di laut pada sisinya */
+const CN_SLOTS=[[-1,-4],[1,-4],[-1,3.4],[1,3.4],[-1,-8.2],[1,-8.2],[-1,7.4],[1,7.4]],CN_MAX=5,CN_BUILD=300,CN_UP=[0,150,250,400,600];
+const cnDmg=lv=>Math.round((16+6*Math.max(1,S.wave))*(1+.45*(lv-1))),cnCd=lv=>2.4-.25*(lv-1),cnRng=lv=>4.6+.35*(lv-1);
+function shipCannons(){S.cn=[];S.cballs=[];
+  for(let i=0;i<CN_SLOTS.length;i++){const [sd,z]=CN_SLOTS[i],x=sd*(deckW(z)-.42),c={cannon:true,x,z,side:sd,lv:i<4?1:0,cd:R()*1.5,ry:sd*Math.PI/2,rc:0};
+    const g=new THREE.Group();g.position.set(x,0,z);const wd=lam(0x6b4220),ir=lam(0x34343c),gd=lam(0xd9a441);
+    part(G.box,wd,.42,.16,.5,0,.12,0,g);for(const a of[-1,1])for(const b of[-1,1])part(G.cyl,wd,.09,.05,.09,a*.22,.09,b*.17,g).rotation.z=Math.PI/2;
+    const bar=new THREE.Group();bar.position.y=.32;g.add(bar);part(G.cyl,ir,.11,.62,.11,0,0,.14,bar).rotation.x=Math.PI/2;part(G.sph,ir,.13,.13,.13,0,0,-.17,bar);
+    part(G.cyl,ir,.135,.07,.135,0,0,.44,bar).rotation.x=Math.PI/2;c.bands=[];for(let k=0;k<4;k++){const m=part(G.cyl,gd,.125,.04,.125,0,0,-.05+k*.12,bar);m.rotation.x=Math.PI/2;c.bands.push(m)}
+    const mk=new THREE.Group();mk.position.set(x,0,z);part(G.cyl,lam(0xc9a15c,{transparent:true,opacity:.55}),.34,.02,.34,0,.02,0,mk);part(G.box,lam(0x7a5230),.26,.02,.06,0,.05,0,mk);part(G.box,lam(0x7a5230),.06,.02,.26,0,.05,0,mk);
+    MAPG.add(g);MAPG.add(mk);c.g=g;c.bar=bar;c.mk=mk;S.cn.push(c);cnLook(c)}}
+function cnLook(c){c.g.visible=c.lv>0;c.mk.visible=!c.lv;c.bands.forEach((m,k)=>m.visible=k<c.lv-1);c.bar.scale.setScalar(1+.07*(c.lv-1));c.g.rotation.y=c.ry}
+function cnAct(a){const c=S.stsel;if(!c||!c.cannon)return;
+  if(a==='cnbuild'&&!c.lv){if(S.coins<CN_BUILD){say('Koin kurang');return}S.coins-=CN_BUILD;c.lv=1;cnLook(c);spark(c.x,.4,c.z,0xffe066,14,{});ring(c.x,c.z,.3,1,0xffffff,.4);jingle([523,659,784],80,'triangle',.05)}
+  else if(a==='cnup'&&c.lv&&c.lv<CN_MAX){const p=CN_UP[c.lv];if(S.coins<p){say('Koin kurang');return}S.coins-=p;c.lv++;cnLook(c);spark(c.x,.5,c.z,0xffe066,18,{speed:2.5,up:2.5});ring(c.x,c.z,.3,1.1,0xffe066,.5);jingle([523,659,784,1047],70,'triangle',.05)}
+  hud();sheet()}
+function cannonSheet(c){const n=S.cn.filter(q=>q.lv).length;
+  if(!c.lv)return '<div class="info" style="display:block"><div class="txt"><h2>'+hic('tower').replace('class="hico"','class="hico h2i"')+'Tempat meriam</h2><div class="stats">Meriam terpasang '+n+'/'+CN_SLOTS.length+'</div></div><div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn evo" data-gd="cnbuild"'+(S.coins<CN_BUILD?' disabled':'')+'>Bangun meriam · '+CN_BUILD+' koin</button><button class="btn" data-gd="cnclose">Tutup</button></div></div><div class="hint">Meriam kapal menembak monster yang berenang atau menyerang lambung di sisi kapalnya.</div>';
+  const nx=c.lv<CN_MAX;
+  return '<div class="info" style="display:block"><div class="txt"><h2>'+hic('tower').replace('class="hico"','class="hico h2i"')+'Meriam kapal · Lv '+c.lv+'/'+CN_MAX+'</h2><div class="hst">'+hChip('atk','Serangan',cnDmg(c.lv)+(nx?' → '+cnDmg(c.lv+1):''))+hChip('spd','Jeda',cnCd(c.lv).toFixed(2)+' dtk')+hChip('rng','Jarak',cnRng(c.lv).toFixed(1))+hChip('splash','Ledakan','area')+'</div></div>'
+    +'<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto">'+(nx?'<button class="btn evo" data-gd="cnup"'+(S.coins<CN_UP[c.lv]?' disabled':'')+'>Upgrade ke Lv '+(c.lv+1)+' · '+CN_UP[c.lv]+' koin</button>':'<button class="btn evo" disabled>Level tertinggi</button>')+'<button class="btn" data-gd="cnclose">Tutup</button></div></div>'
+    +'<div class="skill ic">'+hic('splash')+'<div><b>Bola meriam</b><br>Hanya menembak monster di laut pada sisi kapalnya (yang berenang atau menghantam lambung). Ledakannya melukai monster di sekitar sasaran. Serangan ikut naik setiap gelombang.</div></div>'
+    +'<p class="hint">Meriam terpasang '+n+'/'+CN_SLOTS.length+'. Ketuk tanda + di pinggir kapal untuk membangun meriam baru.</p>'}
+function cannonUpd(dt){
+  for(const c of S.cn||[]){if(!c.lv)continue;c.rc=Math.max(0,c.rc-dt*3);c.bar.position.z=-c.rc*.6;
+    let b=null,bd=cnRng(c.lv);for(const e of enemies){if(e.dead||Math.sign(e.x)!==c.side||!(e.st2==='swim'||e.st2==='hull'||(e.jmp&&e.st2!=='deck')))continue;const d=Math.hypot(e.x-c.x,e.z-c.z);if(d<bd){bd=d;b=e}}
+    const want=b?Math.atan2(b.x-c.x,b.z-c.z):c.side*Math.PI/2;c.ry=angLerp(c.ry,want,.12);c.g.rotation.y=c.ry;
+    c.cd-=dt;if(b&&c.cd<=0&&!S.over){c.cd=cnCd(c.lv);c.rc=.25;const mx=c.x+Math.sin(c.ry)*.55,mz=c.z+Math.cos(c.ry)*.55;
+      const m=new THREE.Mesh(G.sph,lam(0x22222a));m.scale.setScalar(.09+.01*c.lv);m.position.set(mx,.36,mz);MAPG.add(m);
+      S.cballs.push({m,sx:mx,sz:mz,tx:b.x,tz:b.z,t:0,T:.35+bd*.06,dmg:cnDmg(c.lv),r:.85+.08*c.lv});
+      spark(mx,.4,mz,0xcfcfcf,8,{speed:1.2,up:1,grav:-.3,life:.6,size:.1});spark(mx,.4,mz,0xffb347,4,{speed:1.6,up:.6,size:.07});beep(85,.22,'sawtooth',.06,-40)}}
+  const B=S.cballs||[];for(let i=B.length-1;i>=0;i--){const q=B[i];q.t+=dt;const k=Math.min(1,q.t/q.T);q.m.position.set(q.sx+(q.tx-q.sx)*k,.36*(1-k)-.3*k+Math.sin(k*Math.PI)*.9,q.sz+(q.tz-q.sz)*k);
+    if(k>=1){MAPG.remove(q.m);B.splice(i,1);spark(q.tx,-.2,q.tz,0x9fe0ff,14,{speed:2.4,up:3,size:.09});spark(q.tx,0,q.tz,0xff8a3c,6,{speed:2,up:1.5,size:.08});ring(q.tx,q.tz,.1,q.r,0xffd27a,.45);
+      for(const e of enemies){if(e.dead||e.st2==='deck'||e.st2==='air')continue;if(Math.hypot(e.x-q.tx,e.z-q.tz)<=q.r)damage(e,q.dmg)}}}
+}
 function shipUpd(dt){if(!MAP.ship||!MAPG)return;const U=MAPG.userData;
   if(U.sea){U.sea.offset.y+=dt*.06;U.sea.offset.x=Math.sin(S.time*.3)*.05}
   if(U.foam)U.foam.material.opacity=.42+Math.sin(S.time*2.2)*.12;
   if(U.gear)U.gear.rotation.x+=dt*(S.over?0:2.4);
   if(U.chim&&R()<dt*4)spark(U.chim[0],U.chim[1],U.chim[2],0x8a8a8a,1,{speed:.2,up:1.2,grav:-.6,life:1.4,size:.13});
   if(U.glow)U.glow.emissiveIntensity=.55+Math.sin(S.time*9)*.2;
+  cannonUpd(dt);
   if(S.over)return;
-  if(S.lives<SHIP_HP&&!GD.task&&Math.hypot(GD.tx-GD.x,GD.tz-GD.z)<.08){const nE=Math.hypot(GD.x-SAMP[NS].x,GD.z-SAMP[NS].z)<1.8;S.rp=(S.rp||0)+dt;
-    if(S.rp>=(nE?.6:1.5)){S.rp=0;S.lives=Math.min(SHIP_HP,S.lives+1);hud();hudGD();spark(GD.x,.45,GD.z,0xffd36b,4,{speed:1.2,up:1.4,size:.06});if(R()<.35)floatText(GD.x,1.5,GD.z,'Perbaiki +1','#8fe388')}}else S.rp=0;
+  shipRepair(dt);
   {const w=deckW(GD.z)-.3;GD.x=clamp(GD.x,-w,w);GD.z=clamp(GD.z,-12.4,10.7)}
   const hl=S.lives/SHIP_HP;if(hl<.3&&R()<dt*6)spark(SAMP[NS].x+(R()-.5),.8,SAMP[NS].z,0xff7a2a,1,{speed:.5,up:1.8,grav:-.3,life:.7,size:.1});if(hl<.6&&R()<dt*(1-hl)*8){const z=-10+R()*20,w=deckW(z)-.3;spark((R()*2-1)*w,.2,z,hl<.3&&R()<.4?0xff7a2a:0x6b6b6b,1,{speed:.3,up:1.6,grav:-.4,life:1.1,size:.14})}
   for(const t of towers){const p=t.pad;if(p.hx==null){p.hx=p.x;p.hz=p.z}let tx=p.x,tz=p.z,chase=false;
@@ -3238,7 +3300,7 @@ const KOLD4={blob:'Kepiting bercapit besar. Memanjat ke geladak lalu menjepit he
   tank:'Memanjat pelan ke geladak. Sesekali bersembunyi di cangkang karangnya dan hanya menerima 30% serangan.',bat:'Terbang menukik ke arah hero, tidak bisa diperlambat, dan kadang membuat serangan meleset.',
   haste:'Memanjat ke geladak, mempercepat kawan di sekitarnya, dan menyemprotkan tinta yang membuat hero pingsan.',hop:'Melompat dari air langsung ke geladak lalu menyerang hero.',
   heal:'Menyembuhkan kawan di sekitarnya dan menyengat lambung kapal dari air.',split:'Memanjat ke geladak, pulih sedikit demi sedikit, dan pecah jadi bintang kecil saat kalah.',bit:'Pecahan kecil Bintang Laut.',
-  mini:'Muncul tiap 5 gelombang. Menyeruduk lambung kapal dengan keras.',boss:'Muncul tiap 10 gelombang. Tentakelnya menghantam kapal dan hentakannya memingsankan hero di dekatnya.'};
+  mini:'Muncul tiap 5 gelombang. Menyeruduk lambung kapal dengan keras.',boss:'Muncul tiap 10 gelombang. Menghantam lambung kapal sebentar lalu memanjat ke geladak. Tentakelnya memukul kapal dan hentakannya memingsankan hero.'};
 const KOLTAB={m:'Monster',h:'Hero',t:'Menara',p:'Pet'};
 function kolSee(k){if(!GD.kol)GD.kol={s:{},o:{}};if(GD.kol.s[k])return;GD.kol.s[k]=1;saveGD()}
 function kolList(tab){const L=[],KK=Object.keys(KINDS);
@@ -3371,10 +3433,10 @@ function endGame(win){whClose();
 function newGame(idx){
   enemies.splice(0).forEach(e=>scene.remove(e.root));towers.slice().forEach(removeTower);
   projs.splice(0).forEach(p=>scene.remove(p.m));
-  loadMap(typeof idx==='number'?idx:mapIdx);MAXW=MAP.endless?9999:20;$('lives').parentNode.title=MAP.ship?'Darah kapal':'Telur tersisa';['whb','nsb','mnb'].forEach(k=>{const b=$(k);if(b)b.style.display=MAP.ship?'none':''});if(MAP.ship)GD.auto=null;setSeason(seasonAt(0));
+  S.spots=[];GD.rep=null;GD.run=false;if(GD.ham)GD.ham.visible=false;loadMap(typeof idx==='number'?idx:mapIdx);MAXW=MAP.endless?9999:20;$('lives').parentNode.title=MAP.ship?'Darah kapal':'Telur tersisa';['whb','nsb','mnb'].forEach(k=>{const b=$(k);if(b)b.style.display=MAP.ship?'none':''});if(MAP.ship)GD.auto=null;S.cn=[];S.cballs=[];if(MAP.ship)shipCannons();setSeason(seasonAt(0));
   Object.assign(S,{coins:Math.round((MAP.ship?300:230)+25*((MAP.hpm||1)-1)),lives:MAP.ship?SHIP_HP:20,wave:0,queue:[],active:false,over:false,sel:null,shake:0,auto:0,inv:freshInv(),bag:false,slot:null,fuse:null,gd:false,fmode:false,fsel:null,fd:0,pause:false,mFence:0,mTow:0,mMen:0,wsp:null});resetMerchant();
   resetGD();$('overlay').hidden=true;hud();sheet();beep(440,.1,'triangle',.05,200);startMusic();
-  if(MAP.endless)banner('Pelayaran Tanpa Akhir','Rekor: gelombang '+(GD.endless|0)+' · lindungi mesin kapal, Penjaga memperbaiki kapal saat diam');else if(misGot(mapIdx)!==7)banner('Misi '+MAP.name+' '+misDots(mapIdx),(misGot(mapIdx)&4?misList(mapIdx)[misGot(mapIdx)&2?0:1]:MIS_T[misKind(mapIdx)]));
+  if(MAP.endless)banner('Pelayaran Tanpa Akhir','Rekor: gelombang '+(GD.endless|0)+' · lindungi mesin kapal, Penjaga memperbaiki bagian yang rusak');else if(misGot(mapIdx)!==7)banner('Misi '+MAP.name+' '+misDots(mapIdx),(misGot(mapIdx)&4?misList(mapIdx)[misGot(mapIdx)&2?0:1]:MIS_T[misKind(mapIdx)]));
 }
 
 /* ---------- input ---------- */
@@ -3404,6 +3466,8 @@ cv.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.cli
   if(S.fmode){const gp=groundAt(x,y);if(gp&&!ghostAt(gp,1.8))say('Ketuk tepat di jalan');return}
   if(moved>14)return;
   if(MER.state===1){const q=toScreen(MER.x,.8,MER.z);if(Math.hypot(q[0]-x,q[1]-y)<46){openShop();return}}
+  if(MAP.ship&&!S.fuse){let bc=null,bdc=34;for(const c of S.cn||[]){const q=toScreen(c.x,.35,c.z),d=Math.hypot(q[0]-x,q[1]-y);if(d<bdc){bdc=d;bc=c}}
+    if(bc){S.sel=null;S.bag=false;S.slot=null;S.gd=false;S.fsel=null;S.stsel=S.stsel===bc?null:bc;sheet();beep(600,.05,'sine',.03);return}}
   let best=null,bd=48;
   for(const p of pads){const s=toScreen(p.x,p.tower?.6:.1,p.z),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=p}}
   if(best&&!best.tower){const nr=(X,Y,Z,r)=>{const q=toScreen(X,Y,Z),d=Math.hypot(q[0]-x,q[1]-y);return d<r&&d<bd};
