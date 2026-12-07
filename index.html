@@ -1773,22 +1773,33 @@ function heroFx(t){
   else spark(x,hy,z,T.accent,5,{speed:3,up:.6,grav:0,life:.22,size:.06})}
 /* ---------- ikon gudang di HUD: bangun / upgrade dengan konfirmasi ---------- */
 function whBtn(){const b=$('whb');if(!b)return;const on=!!WH;b.classList.toggle('off',!on);b.querySelector('i').textContent=on?WH.lv:'';b.setAttribute('aria-label',on?WHN[WH.lv-1]+', level '+WH.lv:'Gudang belum dibangun')}
+/* ---------- penanda lokasi tujuan selama dialog bangun terbuka ---------- */
+const DEST=new THREE.Group();DEST.visible=false;scene.add(DEST);let DSTP=null,WHPICK=null;
+(function(){const o={transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide};
+  const r=new THREE.Mesh(new THREE.RingGeometry(.72,1,40),bas(0xffe066,Object.assign({opacity:.95},o)));r.rotation.x=-Math.PI/2;r.position.y=.08;r.renderOrder=50;DEST.add(r);
+  const f=new THREE.Mesh(new THREE.CircleGeometry(.72,40),bas(0xffe066,Object.assign({opacity:.28},o)));f.rotation.x=-Math.PI/2;f.position.y=.075;f.renderOrder=50;DEST.add(f);
+  const a=new THREE.Mesh(G.cone,bas(0xff5a3a,{depthTest:false}));a.scale.set(.2,.42,.2);a.rotation.x=Math.PI;a.renderOrder=51;DEST.add(a);
+  const a2=new THREE.Mesh(G.cyl,bas(0xff5a3a,{depthTest:false}));a2.scale.set(.07,.3,.07);a2.renderOrder=51;DEST.add(a2);DEST.userData={r,f,a,a2}})();
+function destSet(x,z,h,rad){DSTP=x==null?null:{x,z,h:h||1.3,r:rad||.7}}
+function destDlg(q){if(!DSTP||!q)return;const y=toScreen(DSTP.x,DSTP.h*.5,DSTP.z)[1];if(y>H*.2&&y<H*.56)q.style.top=y<H*.38?'70%':'22%'}
+function destUpd(){if(DSTP&&!$('whq'))DSTP=null;DEST.visible=!!DSTP&&!S.over;if(!DEST.visible)return;const u=DEST.userData,w=Math.sin(S.time*6),k=DSTP.r*(1+.1*w);
+  DEST.position.set(DSTP.x,0,DSTP.z);u.r.scale.setScalar(k);u.f.scale.setScalar(k);const y=DSTP.h+.35+.14*w;u.a.position.y=y;u.a2.position.y=y+.34}
 function whClose(){const q=$('whq');if(q)q.remove()}
 function whBusy(){return !!((GD.task&&(GD.task.type==='gudang'||GD.task.type==='whup'))||(GD.plan&&GD.plan.wh))}
 function whAsk(){
-  if($('whq')){whClose();return}if(S.over)return;let t,d,yes='';
+  S.mpick=false;if($('whq')){whClose();return}if(S.over)return;let t,d,yes='';
   if(whBusy()){t='Gudang sedang dikerjakan';d='Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.'}
-  else if(!WH){t='Bangun gudang?';d='Biaya '+costTxt([WHCOST,0])+'. Penjaga mencari bahan dulu kalau kurang, lalu membangun di tempat kosong yang dipilih acak.';yes='Ya, bangun'}
-  else if(WH.lv<4){const c=WHUP[WH.lv-1];t='Upgrade ke '+WHN[WH.lv]+'?';d='Biaya '+costTxt(c)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Penjaga mencari bahan dulu kalau kurang, lalu mengerjakan upgrade.';yes='Ya, upgrade'}
+  else if(!WH){whSpots();WHPICK=WSPOT.length?WSPOT[Math.floor(R()*WSPOT.length)]:null;if(WHPICK)destSet(WHPICK.x,WHPICK.z,1.5,.85);t='Bangun gudang?';d='Biaya '+costTxt([WHCOST,0])+'. Penjaga mencari bahan dulu kalau kurang, lalu membangun di tempat yang ditandai panah merah.';yes='Ya, bangun'}
+  else if(WH.lv<4){const c=WHUP[WH.lv-1];destSet(WH.x,WH.z,1.6,.85);t='Upgrade ke '+WHN[WH.lv]+'?';d='Biaya '+costTxt(c)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Penjaga mencari bahan dulu kalau kurang, lalu mengerjakan upgrade.';yes='Ya, upgrade'}
   else{t=WHN[3];d='Gudang sudah level maksimal.'}
   const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
   q.innerHTML='<b>'+t+'</b><p>'+d+'</p><div>'+(yes?'<button class="btn" data-whq="0">Batal</button><button class="btn main" data-whq="1">'+yes+'</button>':'<button class="btn main" data-whq="0">Oke</button>')+'</div>';
   q.addEventListener('click',e=>{const b=e.target.closest('[data-whq]');if(!b)return;if(b.dataset.whq==='1')whGo();else whClose()});
-  $('game').appendChild(q)}
+  $('game').appendChild(q);destDlg(q)}
 function whGo(){
   whClose();if(S.over||whBusy())return;if(GD.st){say(ST[GD.st.type].s+'!');return}
   if(!WH){whSpots();if(!WSPOT.length){say('Tidak ada tempat kosong, tebang pohon dulu');return}
-    const o=WSPOT[Math.floor(R()*WSPOT.length)];S.wp=o;WGH.position.set(o.x,0,o.z);S.wmode=true;S.fmode=false;
+    const o=WHPICK||WSPOT[Math.floor(R()*WSPOT.length)];WHPICK=null;S.wp=o;WGH.position.set(o.x,0,o.z);S.wmode=true;S.fmode=false;
     if(canPay([WHCOST,0]))gdAction('whplace');else if(planCost('whplace')){gdAction('plan:whplace');if(GD.plan)GD.plan.wh=1}else{S.wmode=false;say('Bahan tidak cukup');sheet()}}
   else if(WH.lv<4){const c=WHUP[WH.lv-1];if(canPay(c))gdAction('whup');else if(planCost('whup')){gdAction('plan:whup');if(GD.plan)GD.plan.wh=1}else say('Bahan tidak cukup')}
   whBtn()}
@@ -1797,15 +1808,15 @@ const nsF=()=>FENCES.find(q=>q.nest);
 function nsBtn(){const b=$('nsb');if(!b)return;const f=nsF(),h=!!f&&f.hp<f.max;b.classList.toggle('off',!f);b.classList.toggle('hurt',h);b.querySelector('i').textContent=f?f.tier+1:'';b.setAttribute('aria-label',f?'Pagar sarang '+FT[f.tier].n+(h?', rusak':''):'Pagar sarang belum dipasang')}
 function nsBusy(){const k=GD.task;return !!((k&&(k.type==='nest'||((k.type==='up'||k.type==='fix')&&k.f&&k.f.nest)))||(GD.plan&&GD.plan.ns))}
 function nsAsk(){
-  if($('whq')){whClose();return}if(S.over)return;const f=nsF();let t,d,B=[];const have=' (punya '+GD.wood+' kayu, '+GD.stone+' batu)';
+  S.mpick=false;if($('whq')){whClose();return}if(S.over)return;const f=nsF();let t,d,B=[];const have=' (punya '+GD.wood+' kayu, '+GD.stone+' batu)';
   if(nsBusy()){t='Pagar sarang sedang dikerjakan';d='Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.'}
-  else if(!f){const no=!canPay([NEST_W,0])&&!planCost('nest');t='Pasang pagar sarang?';d='Biaya '+costTxt([NEST_W,0])+have+'. Pagar melingkari telur. '+(no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang, lalu memasangnya 30 detik.');if(!no)B=[['nest','Ya, pasang']]}
-  else{const hurt=f.hp<f.max,up=f.tier<3;t='Pagar sarang · '+FT[f.tier].n;d='Daya tahan '+Math.ceil(f.hp)+'/'+Math.ceil(f.max)+'.'+(hurt?' Perbaiki: '+costTxt(fixCost(f))+'.':'')+(up?' Upgrade ke '+FT[f.tier+1].n+': '+costTxt(FT[f.tier+1].cost)+'.':' Sudah tingkat tertinggi.')+((hurt||up)?have+' Penjaga mencari bahan dulu kalau kurang.':'');
+  else if(!f){destSet(SAMP[NS].x,SAMP[NS].z,1.4,1.1);const no=!canPay([NEST_W,0])&&!planCost('nest');t='Pasang pagar sarang?';d='Biaya '+costTxt([NEST_W,0])+have+'. Pagar melingkari telur. '+(no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang, lalu memasangnya 30 detik.');if(!no)B=[['nest','Ya, pasang']]}
+  else{destSet(SAMP[NS].x,SAMP[NS].z,1.5,1.1);const hurt=f.hp<f.max,up=f.tier<3;t='Pagar sarang · '+FT[f.tier].n;d='Daya tahan '+Math.ceil(f.hp)+'/'+Math.ceil(f.max)+'.'+(hurt?' Perbaiki: '+costTxt(fixCost(f))+'.':'')+(up?' Upgrade ke '+FT[f.tier+1].n+': '+costTxt(FT[f.tier+1].cost)+'.':' Sudah tingkat tertinggi.')+((hurt||up)?have+' Penjaga mencari bahan dulu kalau kurang.':'');
     if(hurt)B.push(['fix','Perbaiki']);if(up)B.push(['up','Upgrade'])}
   const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
   q.innerHTML='<b>'+t+'</b><p>'+d+'</p><div>'+(B.length?'<button class="btn" data-nq="">Batal</button>'+B.map((x,i)=>'<button class="btn'+(i===B.length-1?' main':'')+'" data-nq="'+x[0]+'">'+x[1]+'</button>').join(''):'<button class="btn main" data-nq="">Oke</button>')+'</div>';
   q.addEventListener('click',e=>{const b=e.target.closest('[data-nq]');if(!b)return;if(b.dataset.nq)nsGo(b.dataset.nq);else whClose()});
-  $('game').appendChild(q)}
+  $('game').appendChild(q);destDlg(q)}
 function nsGo(a){
   whClose();if(S.over||nsBusy())return;if(GD.st){say(ST[GD.st.type].s+'!');return}const f=nsF();
   if(a==='nest'){if(f)return}else{if(!f)return;S.fsel=f}
@@ -1825,18 +1836,30 @@ function gdRange(){
 /* ---------- ikon menara di HUD ---------- */
 function mnBtn(){const b=$('mnb');if(!b)return;const n=MENARA.length;b.classList.toggle('off',!n);b.querySelector('i').textContent=n||'';b.setAttribute('aria-label',n?'Menara panah '+n+' dari 3':'Menara panah belum ada')}
 function mnBusy(){const k=GD.task;return !!((k&&k.type==='menara')||(GD.plan&&GD.plan.mn))}
-function mnAsk(){
-  if($('whq')){whClose();return}if(S.over)return;let t,d,yes='';const have=' (punya '+GD.wood+' kayu, '+GD.stone+' batu)';
-  if(mnBusy()){t='Menara sedang dikerjakan';d='Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.'}
-  else if(MENARA.length>=3){t='Menara maksimal (3)';d='Ketuk menara di peta untuk meng-upgrade-nya jadi meriam, panah api, panah es, atau panah racun.'}
-  else{const st=freeStump();S.stsel=st;const no=!st||(!canPay(MCOST)&&!planCost('menara'));S.stsel=null;t='Bangun menara panah?';
-    d='Biaya '+costTxt(MCOST)+have+'. Menara '+MENARA.length+'/3, dibangun di tunggul pohon terdekat selama 12 detik. '+(!st?'Belum ada tunggul: tebang pohon dulu.':no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang.');if(!no)yes='Ya, bangun'}
-  const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
+const mnFree=()=>TREES.filter(t=>t.gone&&t.stump&&!t.tower),mnOk=t=>!!t&&t.gone&&!!t.stump&&!t.tower;
+const MPK=new THREE.Group();MPK.visible=false;scene.add(MPK);
+function mpkUpd(){const on=!!S.mpick&&!S.over;if(S.mpick&&S.over)S.mpick=false;MPK.visible=on;if(!on)return;const L=mnFree();if(!L.length){S.mpick=false;MPK.visible=false;return}
+  while(MPK.children.length<L.length){const g=new THREE.Group(),o={transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide};
+    const r=new THREE.Mesh(new THREE.RingGeometry(.36,.5,32),bas(0xffe066,Object.assign({opacity:.95},o)));r.rotation.x=-Math.PI/2;r.position.y=.08;r.renderOrder=50;g.add(r);
+    const a=new THREE.Mesh(G.cone,bas(0xff5a3a,{depthTest:false}));a.scale.set(.15,.32,.15);a.rotation.x=Math.PI;a.renderOrder=51;g.add(a);MPK.add(g)}
+  const w=Math.sin(S.time*6);MPK.children.forEach((g,i)=>{const t=L[i];g.visible=!!t;if(!t)return;g.position.set(t.x,0,t.z);g.children[0].scale.setScalar(1+.12*w);g.children[1].position.y=1+.12*w})}
+function mpkTap(x,y){S.mpick=false;let b=null,bd=38;for(const t of mnFree()){const q=toScreen(t.x,.2,t.z),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=t}}if(b)mnConfirm(b);else say('Batal memilih letak menara')}
+function mnDlg(t,d,yes,st){const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
   q.innerHTML='<b>'+t+'</b><p>'+d+'</p><div>'+(yes?'<button class="btn" data-mq="0">Batal</button><button class="btn main" data-mq="1">'+yes+'</button>':'<button class="btn main" data-mq="0">Oke</button>')+'</div>';
-  q.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;if(b.dataset.mq==='1')mnGo();else whClose()});
-  $('game').appendChild(q)}
-function mnGo(){
-  whClose();if(S.over||mnBusy()||MENARA.length>=3)return;if(GD.st){say(ST[GD.st.type].s+'!');return}const st=freeStump();if(!st){say('Tebang pohon dulu');return}
+  q.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;if(b.dataset.mq==='1')mnGo(st);else whClose()});
+  $('game').appendChild(q);destDlg(q)}
+function mnAsk(){
+  if(S.mpick){S.mpick=false;return}if($('whq')){whClose();return}if(S.over)return;
+  if(mnBusy())return mnDlg('Menara sedang dikerjakan','Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.');
+  if(MENARA.length>=3)return mnDlg('Menara maksimal (3)','Ketuk menara di peta untuk meng-upgrade-nya jadi meriam, panah api, panah es, atau panah racun.');
+  const L=mnFree();if(!L.length)return mnDlg('Bangun menara panah?','Biaya '+costTxt(MCOST)+'. Menara dibangun di tunggul pohon, dan belum ada tunggul: tebang pohon dulu.');
+  if(L.length===1)return mnConfirm(L[0]);
+  S.sel=null;S.gd=false;S.fsel=null;S.stsel=null;S.bag=false;S.fmode=false;S.wmode=false;sheet();S.mpick=true;say('Ketuk tunggul yang ditandai untuk letak menara')}
+function mnConfirm(st){
+  if(!mnOk(st))return;destSet(st.x,st.z,1.2,.5);S.stsel=st;const no=!canPay(MCOST)&&!planCost('menara');S.stsel=null;
+  mnDlg('Bangun menara di sini?','Biaya '+costTxt(MCOST)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Menara '+MENARA.length+'/3, dibangun 12 detik di tunggul yang ditandai panah merah. '+(no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang.'),no?'':'Ya, bangun',st)}
+function mnGo(st){
+  whClose();if(S.over||mnBusy()||MENARA.length>=3)return;if(GD.st){say(ST[GD.st.type].s+'!');return}if(!mnOk(st))st=freeStump();if(!st){say('Tebang pohon dulu');return}
   S.stsel=st;S.fsel=null;if(canPay(MCOST))gdAction('menara');else if(planCost('menara')){gdAction('plan:menara');if(GD.plan)GD.plan.mn=1}else{S.stsel=null;say(WH?'Bahan tidak cukup':'Bangun gudang dulu untuk menampung bahan');sheet()}
   mnBtn()}
 function mkPetHouse(){
@@ -2688,6 +2711,7 @@ cv.addEventListener('pointerleave',()=>{HOVT=0;hovTo(null)});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const r=cv.getBoundingClientRect(),t=hovPick(e.clientX-r.left,e.clientY-r.top);hovTo(t);HOVT=t?S.time+.6:0});
 cv.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(S.over)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(S.mpick){if(moved<=14)mpkTap(x,y);return}
   if(S.wmode&&S.gd&&!WH){const gp=groundAt(x,y);if(gp)whPick(gp);return}
   if(S.fmode){const gp=groundAt(x,y);if(gp&&!ghostAt(gp,1.8))say('Ketuk tepat di jalan');return}
   if(moved>14)return;
@@ -2729,7 +2753,7 @@ $('gdchip').addEventListener('click',()=>{if(S.over)return;S.wmode=false;S.fsel=
 const tmp={};let last=performance.now();
 function angLerp(a,b,k){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*k}
 function update(dt){
-  S.time+=dt;updateGD(dt);hovUpd();updatePet(dt);updateBats(dt);updateFences(dt);updateWeather(dt);updateMerchant(dt);updateTrees(dt);updateMenara(dt);
+  S.time+=dt;updateGD(dt);hovUpd();destUpd();mpkUpd();updatePet(dt);updateBats(dt);updateFences(dt);updateWeather(dt);updateMerchant(dt);updateTrees(dt);updateMenara(dt);
   // spawn
   if(S.active){
     if(S.queue.length){S.spawnT-=dt;if(S.spawnT<=0){const k=S.queue.shift();spawn(k);S.spawnT=(k==='boss'||k==='mini')?1.6:S.spawnGap*(.7+R()*.6)}}
@@ -2943,7 +2967,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,DEST,getDSTP:()=>DSTP,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,mpkTap,MPK,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
