@@ -118,6 +118,16 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .kst div.ic{display:flex;align-items:center;gap:6px}.kst div.ic .hico{width:24px;height:24px;flex:none}.kst em{font-style:normal;min-width:0;text-align:left}
 .fel{position:absolute;right:-8px;bottom:-6px;width:20px;height:20px;background:#fff;border:2px solid var(--tinta);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .fel .hico{width:14px;height:14px}
+.res{display:flex!important;flex-wrap:wrap;gap:5px;margin-top:6px;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.skill.ic>div{text-align:left}.psd{text-align:left}
+.mch{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--garis);border-radius:99px;padding:1px 9px 1px 4px;font-size:12px;font-weight:800;color:var(--tinta)}
+.mch .hico{width:16px;height:16px}
+.rsmoney{justify-content:center;margin:-4px 0 8px}
+.h2i{display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:5px}
+.petinfo{background:rgba(255,255,255,.6);border:2px solid var(--garis);border-radius:14px;padding:8px;margin:8px 0}
+.petinfo .pn{display:flex;align-items:center;gap:6px;font:800 16px var(--font-display)}.petinfo .pn .hico{width:22px;height:22px}
+.petinfo .hst{grid-template-columns:repeat(2,1fr)}
+.psd{margin:6px 2px 0;font-size:12px;font-weight:800;color:var(--tinta-pudar);line-height:1.35}
 .skill.locked b{color:var(--tinta-pudar)}
 .gear{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .slot{background:#fff;border:2px solid var(--garis);border-radius:12px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800;color:var(--tinta-pudar);min-width:0}
@@ -1421,9 +1431,26 @@ const HIC={
   petal:'<path d="M12 12c-4-6 2-10 5-7-1 3-3 5-5 7zM12 12c6-2 8 4 4 6-2-2-3-4-4-6zM12 12c-1 6-7 6-7 2 2-1 4-2 7-2zM12 12c-6 1-7-5-3-6.5 1.5 2 2.5 4 3 6.5z" fill="#ff9ec7"/><circle cx="12" cy="12" r="1.8" fill="#ffd23c"/>',
   storm:'<path d="M6 11a4 4 0 0 1 .8-7.9A5 5 0 0 1 16.5 4 3.5 3.5 0 0 1 18 11z" fill="#d7dbe6"/><path d="M12.5 9l-4 7h4l-2 6 7-9h-4l2-4z" fill="#ffd23c"/>',
   fusion:'<path d="M12 2l2.6 6.4L21 9l-5 4.4L17.6 21 12 17.3 6.4 21 8 13.4 3 9l6.4-.6z" fill="#ffd23c"/>',
-  crown:'<path d="M3 17L2 7l5.5 4L12 4l4.5 7L22 7l-1 10z" fill="#ffc93c"/><rect x="3" y="17" width="18" height="3.5" rx="1" fill="#e0a800"/><circle cx="12" cy="12.5" r="1.6" fill="#ff3b5c"/>'
+  hp:'<path d="M12 20.5S3 15 3 8.8A4.6 4.6 0 0 1 12 6.5a4.6 4.6 0 0 1 9 2.3C21 15 12 20.5 12 20.5z" fill="#ff5a7a"/>',
+  run:'<path d="M4 8h9M2 12h8M5 16h7" fill="none" stroke-width="2"/><path d="M14 5l7 7-7 7z" fill="#7fd6f2"/>',
+  fly:'<path d="M12 13C9 8 5 6 2 7c1 4 4 7 10 6zM12 13c3-5 7-7 10-6-1 4-4 7-10 6z" fill="#cfe8ff"/><circle cx="12" cy="14" r="2" fill="#8a6a4a"/>',
+  foot:'<ellipse cx="12" cy="15" rx="5" ry="6" fill="#c9a06a"/><circle cx="6.5" cy="7.5" r="1.8" fill="#c9a06a"/><circle cx="10" cy="5" r="1.8" fill="#c9a06a"/><circle cx="14" cy="5" r="1.8" fill="#c9a06a"/><circle cx="17.5" cy="7.5" r="1.8" fill="#c9a06a"/>',
+  boss:'<path d="M5 11a7 7 0 0 1 14 0v4l-2 2v3H7v-3l-2-2z" fill="#efe8dc"/><circle cx="9.3" cy="12" r="1.9" fill="#2c2118"/><circle cx="14.7" cy="12" r="1.9" fill="#2c2118"/><path d="M10 20v-2.5M14 20v-2.5M3 4l3.5 3.5M21 4l-3.5 3.5" fill="none"/>',
+  tower:'<path d="M6 21l1.5-12h9L18 21z" fill="#b8b2a6"/><path d="M5.5 5h13v4h-13zM5.5 5V3h2.5v2M10.75 5V3h2.5v2M16 5V3h2.5v2" fill="#d8d2c6"/><path d="M10.5 21v-4a1.5 1.5 0 0 1 3 0v4" fill="#6b4a2b"/>',
+  egg:'<path d="M12 2.5c4 0 7 6.5 7 11a7 7 0 0 1-14 0c0-4.5 3-11 7-11z" fill="#fff4dc"/><path d="M7 13l2.5-2 2.5 2 2.5-2 2.5 2" fill="none" stroke="#e0a05b"/>',
+  lv:'<path d="M4 20h4v-5H4zM10 20h4V10h-4zM16 20h4V4h-4z" fill="#8fd16a"/>',
+  paw:'<ellipse cx="12" cy="16" rx="4.6" ry="3.8" fill="#e0a05b"/><circle cx="6" cy="10.5" r="2" fill="#e0a05b"/><circle cx="9.5" cy="6.5" r="2" fill="#e0a05b"/><circle cx="14.5" cy="6.5" r="2" fill="#e0a05b"/><circle cx="18" cy="10.5" r="2" fill="#e0a05b"/>',
+  xp:'<path d="M12 2.5l2.4 6 6.4.4-5 4 1.7 6.3L12 15.6l-5.5 3.6 1.7-6.3-5-4 6.4-.4z" fill="#b48cff"/>',
+  kol:'<rect x="3" y="5" width="11" height="15" rx="2" fill="#ffe7a3" transform="rotate(-10 8.5 12.5)"/><rect x="9" y="4" width="11" height="15" rx="2" fill="#bfe3ff"/><path d="M14.5 8.5l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.3-2.1 1.3.6-2.3-1.8-1.5 2.3-.2z" fill="#ffd23c"/>',
+  mis:'<path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="#7fd6f2"/><path d="M12 2.5v19M4 12h16" fill="none" stroke="#fff" stroke-width="1"/>',
+  wood:'<rect x="3" y="8" width="18" height="9" rx="4.5" fill="#c98a4a"/><ellipse cx="18" cy="12.5" rx="3" ry="4.5" fill="#f0c88a"/><ellipse cx="18" cy="12.5" rx="1.2" ry="2" fill="none" stroke="#c98a4a"/>',
+  stone:'<path d="M4 17l2-7 5-4 6 1 3 6-2 5H6z" fill="#b8b2a6"/><path d="M8 11l3 1 3-2" fill="none" stroke="#8a847a"/>',
+  poison:'<path d="M12 2.5c3 4.5 6 8 6 11.5a6 6 0 0 1-12 0c0-3.5 3-7 6-11.5z" fill="#a35fe0"/><circle cx="10" cy="14" r="1.3" fill="#fff" stroke="none"/><circle cx="14" cy="14" r="1.3" fill="#fff" stroke="none"/>',
+  crown:'<path d="M3 17L2 7l5.5 4L12 4l4.5 7L22 7l-1 10z\" fill="#ffc93c"/><rect x="3" y="17" width="18" height="3.5" rx="1" fill="#e0a800"/><circle cx="12" cy="12.5" r="1.6" fill="#ff3b5c"/>'
 };
 const ULTI={fire:'meteor',water:'wave',leaf:'petal',elec:'storm'};
+const MKI={meriam:['splash','Ledakan','area'],api:['fire','Bakar','3,5 dtk'],es:['slow','Lambat','45%'],racun:['poison','Racun','5 dtk']},MKJ={meriam:'meteor',api:'fire',es:'slow',racun:'poison'};
+const miniChip=(ic,v)=>'<span class="mch">'+hic(ic)+v+'</span>';
 function hic(k){return '<svg class="hico" viewBox="0 0 24 24" stroke="#2c2118" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(HIC[k]||'')+'</svg>'}
 function hSpec(type,i){const T=TYPES[type];return{fire:['splash','Ledakan','radius '+(T.splash?T.splash[i]:0)],water:['slow','Lambat',Math.round((T.slow?T.slow[i]:0)*100)+'%'],
   leaf:['multi','Sasaran',(T.shots?T.shots[i]:1)+' musuh'],elec:['chain','Berantai',(T.chain?T.chain[i]:0)+' musuh']}[type]}
@@ -2553,9 +2580,9 @@ function rsRow(t,k){const h=t==='h',T=h?TYPES[k]:null,K=h?null:MK[k],L=h?rhLv(k)
   return '<div class="rsrow'+(f?'':' no')+'"><span class="kp" '+(f?'data-kp="'+kp+'"':'')+'>'+(f?'':'?')+'</span><div class="rst"><b>'+(f?nm:'???')+'</b>'+dots+'<span>'+now+'</span>'+(next?'<span class="rsn">'+next+'</span>':'')+'</div>'
     +'<button class="btn'+(mx?'':' evo')+'" data-rs="'+t+':'+k+'"'+(mx||!f||GD.money<pr?' disabled':'')+'>'+(mx?'Maks':f?'Riset<small>'+pr+' uang</small>':'Terkunci')+'</button></div>'}
 function showRiset(tab,fk){tab=tab==='h'?'h':'m';const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');const h=tab==='h',nT=Object.keys(MK).length*RS_MAX,nH=RH_K.length*RS_MAX;
-  M.innerHTML='<h1>Riset</h1><p class="wnow">Uang '+GD.money+'</p><div class="ktabs rstabs"><button class="wt'+(h?'':' on')+'" data-ris="m">Menara<i>'+rsTotal()+'/'+nT+'</i></button><button class="wt'+(h?' on':'')+'" data-ris="h">Hero<i>'+rhTotal()+'/'+nH+'</i></button></div>'
-    +(h?'<p class="hint" style="text-align:left">Tiap level riset menambah serangan hero itu 10% (juga saat jadi bagian fusi). Hero tetap dipanggil dan dievolusi seperti biasa saat bermain. Riset 4 membuka fusi dua hero tahap 3 berelemen sama menjadi wujud Tetua: serangan ganda 130% dan jurus elemen tiap 3 tembakan.</p>'
-      :'<p class="hint" style="text-align:left">Tiap level riset menambah serangan menara itu 6% (jurusnya juga). Riset 1, 3, dan 5 membuka pemasangan langsung Lv 1, 2, dan 3: saat bermain, ketuk ikon menara, pilih tempat, lalu bayar koin. Menara langsung berdiri tanpa dibangun Penjaga. Tetap maksimal 3 menara per peta.</p>')
+  M.innerHTML='<h1>Riset</h1><div class="res rsmoney">'+miniChip('cost',GD.money+' uang')+'</div><div class="ktabs rstabs"><button class="wt'+(h?'':' on')+'" data-ris="m">Menara<i>'+rsTotal()+'/'+nT+'</i></button><button class="wt'+(h?' on':'')+'" data-ris="h">Hero<i>'+rhTotal()+'/'+nH+'</i></button></div>'
+    +(h?'<p class="hint" style="text-align:left;font-size:12.5px;line-height:1.4">Tiap level riset menambah serangan hero itu 10% (juga saat jadi bagian fusi). Hero tetap dipanggil dan dievolusi seperti biasa saat bermain. Riset 4 membuka fusi dua hero tahap 3 berelemen sama menjadi wujud Tetua: serangan ganda 130% dan jurus elemen tiap 3 tembakan.</p>'
+      :'<p class="hint" style="text-align:left;font-size:12.5px;line-height:1.4">Tiap level riset menambah serangan menara itu 6% (jurusnya juga). Riset 1, 3, dan 5 membuka pemasangan langsung Lv 1, 2, dan 3: saat bermain, ketuk ikon menara, pilih tempat, lalu bayar koin. Menara langsung berdiri tanpa dibangun Penjaga. Tetap maksimal 3 menara per peta.</p>')
     +'<div class="rslist">'+(h?ORDER:Object.keys(MK)).map(k=>rsRow(tab,k)).join('')+'</div>'
     +(h?'':'<p class="hint">Biaya pasang langsung saat bermain: Lv 1 '+RS_KOIN[1]+' · Lv 2 '+RS_KOIN[2]+' · Lv 3 '+RS_KOIN[3]+' koin (lebih mahal di Chapter 2 dan 3).</p>')+'<button class="btn main" data-back="1" style="margin-top:12px">Kembali</button>';
   M.querySelectorAll('[data-kp]').forEach(e=>{try{e.appendChild(kolSnap(e.dataset.kp,128))}catch(er){}});
@@ -2627,7 +2654,7 @@ function menaraHit(m,b){
 }
 function menaraSheet(m){
   const K=MK[m.kind],lv=m.lv||0,c=MUPC[Math.min(lv,2)];
-  let h='<div class="info" style="display:block"><div class="txt"><h2>'+(K?K.n+' · Lv '+lv+'/3':'Menara panah')+'</h2><div class="stats">Serangan '+Math.round(menaraDmg()*mMul(m))+' · jarak '+mRange(m)+(K?'<br>'+K.d+'<br>'+(lv>=3?'Jurus ':'Jurus di Lv 3: ')+'<b>'+K.sk[0]+'</b> (tiap '+K.sk[1]+' dtk): '+K.sk[2]:'')+'<br>Kayu '+GD.wood+' · Batu '+GD.stone+(hasLake()?' · Air '+GD.water:'')+'</div></div>';
+  const mi=K?MKI[m.kind]:null;let h='<div class="info" style="display:block"><div class="txt"><h2>'+hic('tower').replace('class="hico"','class="hico h2i"')+(K?K.n+' · Lv '+lv+'/3':'Menara panah')+'</h2>'+'<div class="hst">'+hChip('atk','Serangan',Math.round(menaraDmg()*mMul(m)))+hChip('spd','Jeda',+((K?K.cd:.8)*MCD[lv]).toFixed(2)+' dtk')+hChip('rng','Jarak',mRange(m))+(mi?hChip(mi[0],mi[1],mi[2]):'')+'</div>'+(K?'<div class="skill ic'+(lv>=3?'':' locked')+'">'+hic(MKJ[m.kind])+'<div><b>Jurus '+K.sk[0]+'</b> · '+(lv>=3?'tiap '+K.sk[1]+' dtk':'terbuka di Lv 3')+'<br>'+K.sk[2]+'</div></div>':'')+'<div class="res">'+miniChip('wood',GD.wood)+miniChip('stone',GD.stone)+(hasLake()?miniChip('water',GD.water):'')+'</div></div>';
   if(!K)h+='<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto">'+Object.keys(MK).map(k=>'<button class="btn'+(k==='meriam'?' evo':'')+'" data-gd="mup:'+k+'"'+(canPay(c)?'':' disabled')+'>'+MK[k].n+' · '+costTxt(c)+'</button>').join('')+'</div>';
   else if(lv<3)h+='<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn evo" data-gd="mup:'+m.kind+'"'+(canPay(c)?'':' disabled')+'>Upgrade ke Lv '+(lv+1)+(lv===2?' (jurus '+K.sk[0]+')':'')+' · '+costTxt(c)+'</button></div>';
   return h+'</div><div class="hint">'+(K?(lv>=3?'Menara ini sudah tingkat tertinggi dan memakai jurusnya sendiri saat ada musuh di dekatnya.':'Tiap upgrade (Penjaga mengerjakannya 5 detik di tempat) mengubah bentuk menara, menambah serangan, kecepatan, dan jangkauan. Lv 3 membuka jurus unik.'):'Pilih satu jenis (5 detik), lalu bisa di-upgrade sampai Lv 3 dengan jurus unik. Tiap tembakan meninggalkan bekas di jalan selama beberapa detik. Meriam: ledakan area, jalan rusak (monster melambat). Panah api: jalan terbakar. Panah es: jalan berbatu es (lambat 45%). Panah racun: lumpur racun, tembak lebih cepat.')+'</div>';
@@ -2771,7 +2798,7 @@ function updateGD(dt){
 }
 function gdSheet(){
   const road=FENCES.filter(f=>!f.nest).length,nest=FENCES.find(f=>f.nest);
-  let h='<div class="info"><div class="txt"><h2>Penjaga · Level '+GD.lv+'</h2><div class="stats">EXP '+GD.xp+'/'+xpNeed(GD.lv)+' · Uang '+GD.money+(GD.st?'<br><b style="color:var(--beri)">'+ST[GD.st.type].n+' · '+Math.ceil(GD.st.t)+' dtk</b>':'')+'</div></div><div class="acts">';
+  let h='<div class="info"><div class="txt"><h2>Penjaga · Level '+GD.lv+'</h2><div class="res">'+miniChip('xp','EXP '+GD.xp+'/'+xpNeed(GD.lv))+miniChip('cost',GD.money)+'</div><div class="stats">'+(GD.st?'<br><b style="color:var(--beri)">'+ST[GD.st.type].n+' · '+Math.ceil(GD.st.t)+' dtk</b>':'')+'</div></div><div class="acts">';
   if(S.wmode&&!WH)h+='<button class="btn evo" data-gd="whplace"'+(GD.wood<WHCOST?' disabled':'')+'>Bangun di sini · '+WHCOST+' kayu</button><button class="btn" data-gd="gudang">Batal</button>';
   else if(S.fmode)h+='<button class="btn evo" data-gd="place"'+(GD.wood<ROAD_W?' disabled':'')+'>Pasang di sini · '+ROAD_W+' kayu</button><button class="btn" data-gd="road">Batal</button>';
   else h+='<button class="btn evo" data-gd="road"'+(road>=3?' disabled':'')+'>Pagar jalan '+road+'/3 · '+ROAD_W+' kayu</button>';
@@ -2939,7 +2966,7 @@ const wTabs=k=>'<div class="wtabs">'+WKEYS.map(q=>'<button class="wt'+(q===k?' o
 function wHead(k){
   const tot={};for(const q of WKEYS){const x=wearItem(q);if(x)for(const e in x[2])tot[e]=(tot[e]||0)+x[2][e]}
   const A=PETS.find(p=>p.id===GD.pet&&GD.pets.includes(p.id));
-  return '<h1>Rumah Penjaga</h1><div class="whead"><div class="shopgd big" id="shopgd"></div><div class="winfo"><b>Level '+GD.lv+'</b><span>Uang '+GD.money+' · Koleksi '+ownCount()+'/63</span><p>'+(Object.keys(tot).length?statTxt(tot).replace(/ · /g,'<br>'):'Belum ada efek pakaian')+'</p>'
+  return '<h1>Rumah Penjaga</h1><div class="whead"><div class="shopgd big" id="shopgd"></div><div class="winfo"><b>Level '+GD.lv+'</b><span class="res">'+miniChip('cost',GD.money)+miniChip('kol',ownCount()+'/63')+'</span><p>'+(Object.keys(tot).length?statTxt(tot).replace(/ · /g,'<br>'):'Belum ada efek pakaian')+'</p>'
     +'<button class="wx'+(k==='pet'?' on':'')+'" data-ws="pet">'+PAW+'<span><u>Pet '+GD.pets.length+'/'+PETS.length+'</u>'+(A?petName(A).replace('Anak ','')+' · Lv '+petLv(A.id):'belum ada yang ikut')+'</span></button>'
     +'<button class="wx'+(k==='senjata'?' on':'')+'" data-ws="senjata">'+icon('senjata',GD.wi?hexc(WPC[GD.wi-1]):'#e8e2d2')+'<span><u>Senjata</u>'+(wpName()||'belum ada')+'</span></button></div></div>'+wTabs(k);
 }
@@ -2958,7 +2985,7 @@ function showWeapons(){
 function showPets(){
   const M=$('modal'),A=PETS.find(p=>p.id===GD.pet&&GD.pets.includes(p.id));M.className='modal';$('overlay').classList.remove('homebg');
   let h=wHead('pet')
-    +'<p class="wnow"><b>Pet:</b> '+(A?petName(A)+' · Lv '+petLv(A.id)+' · darah '+petHp(A)+' · EXP '+Math.floor(pst(A.id)[1])+'/'+pxNeed(petLv(A.id))+' · '+(petSt(A.id)<2?'evolusi di Lv '+PEVO[petSt(A.id)]:'evolusi terakhir')+'<br>'+A.sd:'belum ada yang ikut')+'</p><div class="wgrid">'
+    +(A?(()=>{const J=A.sk[petSt(A.id)];return '<div class="petinfo"><b class="pn">'+hic('paw')+petName(A)+'</b><div class="hst">'+hChip('lv','Level',petLv(A.id))+hChip('hp','Darah',petHp(A))+hChip('xp','EXP',Math.floor(pst(A.id)[1])+'/'+pxNeed(petLv(A.id)))+hChip('egg','Evolusi',petSt(A.id)<2?'Lv '+PEVO[petSt(A.id)]:'terakhir')+'</div>'+'<div class="skill ic">'+hic('paw')+'<div><b>Jurus '+J.n+'</b> · tiap '+J.cd+' dtk<br>'+J.d+'</div></div><p class="psd">'+A.sd+'</p></div>'})():'<p class="wnow"><b>Pet:</b> belum ada yang ikut</p>')+'<div class="wgrid">'
     +'<button class="wc'+(A?'':' on')+'" data-pi=""><span class="th x">✕</span><b>Tanpa pet</b><i>'+(A?'tinggal di rumah':'dipilih')+'</i></button>';
   for(const P of PETS){const own=GD.pets.includes(P.id),on=A===P;
     h+='<button class="wc'+(on?' on':'')+(own?'':' lock')+'" data-pi="'+P.id+'"'+(own?'':' disabled')+'><span class="th'+(own?'':' x')+'"'+(own?' data-pt="'+P.id+'"':'')+'>'+(own?'':'?')+'</span><b>'+(own?petName(P):P.n).replace('Anak ','')+'</b><i>'+(own?'Lv '+petLv(P.id)+(on?' · ikut':GD.guard.includes(P.id)?' · jaga telur':''):(P.ch3?'Chapter 3':'Peta '+P.map))+'</i></button>'}
@@ -3080,12 +3107,12 @@ function showKoleksi(tab){const M=$('modal');M.className='modal';$('overlay').cl
   M.innerHTML=h+'</div><button class="btn main" data-back="1" style="margin-top:12px">Kembali</button>';M.dataset.kt=tab;M.scrollTop=0;
   M.querySelectorAll('[data-kp]').forEach(e=>{try{e.appendChild(kolSnap(e.dataset.kp,128))}catch(er){}})}
 function kolStats(k){const row=(a,b,ic)=>ic?'<div class="ic">'+hic(ic)+'<em><span>'+a+'</span><b>'+b+'</b></em></div>':'<div><span>'+a+'</span><b>'+b+'</b></div>';
-  if(k[0]==='m'){const c=+k[1],kind=k.slice(2),K=KINDS[kind];return{d:(c===3&&KOLD3[kind])||(c===2&&KOLD2[kind])||(c===1&&KOLD1[kind])||KOLD[kind],h:row('Darah','×'+K.hp)+row('Kecepatan','×'+K.sp)+row('Hadiah',K.rw+' koin')+row('Jenis',K.fly?'Terbang':kind==='mini'||kind==='boss'?'Bos':'Darat')}}
+  if(k[0]==='m'){const c=+k[1],kind=k.slice(2),K=KINDS[kind];return{d:(c===3&&KOLD3[kind])||(c===2&&KOLD2[kind])||(c===1&&KOLD1[kind])||KOLD[kind],h:row('Darah','×'+K.hp,'hp')+row('Kecepatan','×'+K.sp,'run')+row('Hadiah',K.rw+' koin','cost')+row('Jenis',K.fly?'Terbang':kind==='mini'||kind==='boss'?'Bos':'Darat',K.fly?'fly':kind==='mini'||kind==='boss'?'boss':'foot')}}
   if(k[0]==='h'){const t=k.slice(1,-1),i=+k.slice(-1),T=TYPES[t];return{d:'Hero elemen '+T.el+': '+T.desc+'.'+(i<2?' Evolusikan untuk naik ke tahap berikutnya.':' Tahap 3 membuka jurus dan bisa difusi dengan hero tahap 3 beda elemen.'),h:row('Elemen',T.el,t)+row('Serangan',T.dmg[i],'atk')+row('Jeda serang',T.rate[i]+' dtk','spd')+row('Jangkauan',T.range[i],'rng')+(()=>{const q=hSpec(t,i);return row(q[1],q[2],q[0])})()+(i===0?row('Harga panggil',T.cost+' koin','cost'):i===1?row('Biaya evolusi',T.evo[0]+' koin','cost'):row('Jurus',{fire:'Meteor Jatuh',water:'Gelombang Pasang',leaf:'Badai Kelopak',elec:'Sambaran Petir'}[t],ULTI[t]))}}
   if(k[0]==='f'){const F=FUSION[k.slice(1)],p=k.slice(1).split('+');return{d:'Hasil fusi dua hero tahap 3. Jurus '+F.ult+': '+F.desc+'.',h:row('Elemen',TYPES[p[0]].el+' + '+TYPES[p[1]].el,p[0])+row('Serangan',F.elder?'ganda 130%':'ganda','atk')+row('Jurus',F.ult,F.elder?'crown':'fusion')+row('Biaya fusi',FUSE_COST+' koin','cost')}}
-  if(k[0]==='p'){const P=PETS.find(q=>q.id===k.slice(1,-1)),i=+k.slice(-1),J=P.sk[i];return{d:P.sd+' Jurus '+J.n+': '+J.d+'.'+(i<2?' Berevolusi di Lv '+PEVO[i]+'.':' Wujud terkuat.'),h:row('Asal',P.map?'Telur peta '+P.map:'Telur gurun Chapter 3')+row('Tahap',(i+1)+' (Lv '+[1,PEVO[0],PEVO[1]][i]+'+)')+row('Jurus',J.n)+row('Jeda jurus',J.cd+' dtk')}}
-  if(k==='tpanah')return{d:'Dibangun Penjaga di atas tunggul pohon. Menyerang monster terdekat dan bisa ditingkatkan menjadi meriam, panah api, panah es, atau panah racun.',h:row('Biaya',costTxt(MCOST))+row('Jangkauan',MRG[0])+row('Jeda serang','1 dtk')+row('Maksimal','3 menara')};
-  const K=MK[k.slice(1)];return{d:K.d+'. Di Lv 3 membuka jurus '+K.sk[0]+': '+K.sk[2]+'.',h:row('Daya','×'+K.mul)+row('Jeda serang',K.cd+' dtk')+row('Jangkauan',MRG[1]+' – '+MRG[3])+row('Jurus Lv 3',K.sk[0])}}
+  if(k[0]==='p'){const P=PETS.find(q=>q.id===k.slice(1,-1)),i=+k.slice(-1),J=P.sk[i];return{d:P.sd+' Jurus '+J.n+': '+J.d+'.'+(i<2?' Berevolusi di Lv '+PEVO[i]+'.':' Wujud terkuat.'),h:row('Asal',P.map?'Telur peta '+P.map:'Telur gurun Chapter 3','egg')+row('Tahap',(i+1)+' (Lv '+[1,PEVO[0],PEVO[1]][i]+'+)','lv')+row('Jurus',J.n,'paw')+row('Jeda jurus',J.cd+' dtk','spd')}}
+  if(k==='tpanah')return{d:'Dibangun Penjaga di atas tunggul pohon. Menyerang monster terdekat dan bisa ditingkatkan menjadi meriam, panah api, panah es, atau panah racun.',h:row('Biaya',costTxt(MCOST),'wood')+row('Jangkauan',MRG[0],'rng')+row('Jeda serang','0.8 dtk','spd')+row('Maksimal','3 menara','tower')};
+  const K=MK[k.slice(1)];return{d:K.d+'. Di Lv 3 membuka jurus '+K.sk[0]+': '+K.sk[2]+'.',h:row('Daya','×'+K.mul,'atk')+row('Jeda serang',K.cd+' dtk','spd')+row('Jangkauan',MRG[1]+' – '+MRG[3],'rng')+row(MKI[k.slice(1)][1],MKI[k.slice(1)][2],MKI[k.slice(1)][0])+row('Jurus Lv 3',K.sk[0],MKJ[k.slice(1)])+row('Jeda jurus',K.sk[1]+' dtk','spd')}}
 function kolFx(item,bon){
   if(reduced)return;const el=document.createElement('div');el.className='kfx';let h='<div class="kfray"></div>';
   for(let i=0;i<14;i++){const a=i/14*6.283+(i%3)*.2,d=110+(i*47)%90;h+='<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d-40)+'px;animation-delay:'+(i%5)*.04+'s">'+COIN+'</i>'}
@@ -3123,7 +3150,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
     +(home?'':'<div class="res" style="background:'+(color||'var(--lumut)')+'">'+title+'</div>')
     +'<p class="lead">'+(home?'Jaga telur dari serbuan monster. Pilih peta untuk mulai.':text)+'</p>'+(extra||'')
     +'<div class="hprof"><div class="hgd" data-ward="1" role="button" tabindex="0"><div class="pt" id="gdpt"></div><div class="gi"><small>Penjaga</small><b>Level '+GD.lv+'</b><div class="xpb"><i style="width:'+Math.min(100,Math.round(GD.xp/xpNeed(GD.lv)*100))+'%"></i></div><em>EXP '+GD.xp+' / '+xpNeed(GD.lv)+'</em>'
-      +'<div class="wi">'+WKEYS.map(k=>'<span'+(GD.own[k]?'':' class="no"')+'>'+icon(k,wearCol(k))+'</span>').join('')+'</div><em>Koleksi '+ownCount()+'/63 · Pet '+GD.pets.length+'/'+PETS.length+' · Misi '+misTotal()+'/'+MAPS.length*3+'</em><em class="go">Ketuk untuk ganti pakaian, senjata &amp; pet ›</em></div></div>'
+      +'<div class="wi">'+WKEYS.map(k=>'<span'+(GD.own[k]?'':' class="no"')+'>'+icon(k,wearCol(k))+'</span>').join('')+'</div><span class="res">'+miniChip('kol',ownCount()+'/63')+miniChip('paw',GD.pets.length+'/'+PETS.length)+miniChip('mis',misTotal()+'/'+MAPS.length*3)+'</span><em class="go">Ketuk untuk ganti pakaian, senjata &amp; pet ›</em></div></div>'
       +'<div class="hmoney">'+COIN+'<b>'+GD.money+'</b><small>Uang</small></div></div>'+kolHome()+rsHome()
     +[1,2,3].filter(chOpen).map(c=>'<div class="chap" id="chap'+c+'"><b>Chapter '+c+'</b><span>'+(c===1?'Rimba Awal':c===2?'Tanah Tengkorak':'Oasis Gurun')+(chOpen(c)?' · 6 peta':' · terkunci, tamatkan Chapter '+(c-1))+'</span></div><div class="hmaps'+(c>1?' c'+c:'')+'">'+MAPS.map((m,i)=>(m.ch||1)!==c?'':'<button class="hmap'+(i===mapIdx&&!home?' on':'')+(i>GD.prog?' lock':'')+'" data-map="'+i+'"'+(i>GD.prog?' disabled aria-label="'+m.name+' terkunci"':'')+' style="animation-delay:'+(i*70)+'ms">'+mapPrev(i)
       +'<span class="hm"><b>'+m.name+'</b><em>'+(c===3?'☀':c===2?'☠':'★').repeat(m.lvl)+'<u>'+(c===3?'☀':c===2?'☠':'★').repeat(6-m.lvl)+'</u></em><small>'+(i>GD.prog?'🔒 Tamatkan '+MAPS[i-1].name+' dulu':m.desc)+'</small><small class="pmis"><i>'+misDots(i)+'</i> '+MIS_T[misKind(i)].replace('Menang ','')+'</small>'+(c===3?'<small class="pegg">Telur: pet gurun acak · '+Math.round(hatchP(m)*100)+'%</small>':'')+(petOf(m)?'<small class="pegg">Telur: '+petOf(m).n+(GD.pets.includes(petOf(m).id)?' ✓':'')+' · '+Math.round(hatchP(m)*100)+'%</small>':'')+'</span></button>').join('')+'</div>').join('');
