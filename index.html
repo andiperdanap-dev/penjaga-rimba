@@ -755,7 +755,7 @@ function buildMonster(type,stage,mix){
     for(const sd of[-1,1]){const b=part(G.box,W,.2,.065,.08,sd*.2,.19,.37,head);b.rotation.z=-sd*.3;part(G.sph,W,.12,.06,.07,sd*.11,-.12,.42,head)}
     const sf=new THREE.Group();sf.position.set(.55,.05,.12);sf.rotation.z=-.12;body.add(sf);part(G.cyl,wood,.04,1.25,.04,0,.62,0,sf);part(G.tor,wood,.09,.09,.6,0,1.28,0,sf);
     const o=part(G.sph,orb,.11,.11,.11,0,1.3,0,sf);o.userData.v=2.4;A.spins.push(o);A.flames.push(o)}
-  g.scale.setScalar([1,1.28,1.62,1.75][fst]);
+  g.scale.setScalar([1,1.14,1.3,1.45][fst]);
   g.userData={body,head,A};outline(g,.02,.09);
   return g;
 }
@@ -2448,7 +2448,7 @@ function buildMenara(m){
       for(let i=0;i<4;i++)sp(i/4*TAU,q=>{part(G.cyl,st,.11,.62,.11,0,.31,.66,q);part(G.cyl,goldM,.125,.04,.125,0,.63,.66,q);part(G.cone,kc,.17,.3,.17,0,.8,.66,q);part(G.sph,kp,.045,.045,.045,0,.98,.66,q)});
       const rr=part(G.ring,bas(K.p,{transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}),1,1,1,0,.03,0,g);rr.rotation.x=-PI/2;an.push(t=>{rr.rotation.z=t*.8;const w=.98+.05*Math.sin(t*3);rr.scale.set(w,w,1)});
       part(G.cyl,dk,.016,.5,.016,-.36,.95,-.36,g);const bn=part(G.box,kc,.2,.26,.02,-.25,1.02,-.36,g);part(G.box,goldM,.2,.03,.022,-.25,1.14,-.36,g);an.push(t=>{bn.rotation.y=Math.sin(t*4+m.x)*.25})}}
-  blob(.45+.04*L,g);const sc=1+.09*Math.max(0,L-1);g.scale.set(sc,sc,sc);m.an=(t,dt)=>{m.rc=Math.max(0,(m.rc||0)-dt*4);for(const q of an)q(t,dt)};
+  blob(.45+.04*L,g);const sc=1.15*(1+.09*Math.max(0,L-1));g.scale.set(sc,sc,sc);m.an=(t,dt)=>{m.rc=Math.max(0,(m.rc||0)-dt*4);for(const q of an)q(t,dt)};
 }
 /* ---------- riset menara ---------- */
 const RS_MAX=5,RS_PR=[300,700,1300,2200,3500],RS_DL=[0,1,1,2,2,3],RS_KOIN=[0,150,320,560];
