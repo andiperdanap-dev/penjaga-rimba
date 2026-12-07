@@ -195,6 +195,7 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .wc b{font-family:var(--font-display);font-size:11px;line-height:1.1}.wc i{font-style:normal;font-size:8.5px;font-weight:800;color:var(--tinta-pudar);line-height:1.2}
 .wc.on{border-color:var(--tinta);background:#fff2c9;box-shadow:0 3px 0 var(--tinta)}.wc.lock{cursor:default}.wc.lock .th{filter:grayscale(1) brightness(.55)}.wc.lock b{opacity:.6}.gdc{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0 0}.gdc div{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--garis);border-radius:10px;padding:4px 6px;min-width:0}.gdc svg,.gdc img{width:30px;height:30px;flex:none}.gdc p{margin:0;font-size:10px;font-weight:800;line-height:1.25;color:var(--tinta-pudar);min-width:0}.gdc p b{display:block;color:var(--tinta);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sch{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:2px 0 4px}.sch span{display:inline-flex;align-items:center;gap:3px;background:#fff;border:2px solid var(--garis);border-radius:999px;padding:1px 7px 1px 4px;font-size:10.5px;font-weight:800;color:var(--tinta);cursor:pointer}.sch span.on{border-color:var(--tinta);background:#fff3d6}.sch svg{width:15px;height:15px;flex:none}.sch em{font-size:10.5px;font-weight:800;font-style:normal;color:var(--tinta-pudar)}.stip{font-size:10.5px;font-weight:800;color:var(--tinta-pudar);text-align:center;line-height:1.35;margin:0 0 6px;min-height:14px}.stip.on{color:var(--tinta)}
+span.th[data-th$=":1"]{background:radial-gradient(circle at 50% 30%,#f4f4f0,#9a9c98 85%)}span.th[data-th$=":1"]::after{content:"Biasa";background:#5f615d}span.th[data-th$=":2"]{background:radial-gradient(circle at 50% 30%,#d7f5a2,#3f9a3a 85%)}span.th[data-th$=":2"]::after{content:"Bagus";background:#2c6e2a}span.th[data-th$=":3"]{background:radial-gradient(circle at 50% 30%,#c8ebff,#2f7fd0 85%)}span.th[data-th$=":3"]::after{content:"Rare";background:#1f5a99}span.th[data-th$=":4"]{background:radial-gradient(circle at 50% 30%,#ecd2ff,#7a3fb0 85%)}span.th[data-th$=":4"]::after{content:"Epic";background:#5a2c86}span.th[data-th$=":5"]{background:radial-gradient(circle at 50% 30%,#fff6c0,#e0a01c 85%)}span.th[data-th$=":5"]::after{content:"Legend";background:#a86f08}span.th[data-th$=":6"]{background:radial-gradient(circle at 50% 30%,#ffd0c8,#d0281f 85%)}span.th[data-th$=":6"]::after{content:"Mythic";background:#96170f}span.th[data-th$=":7"]{background:linear-gradient(135deg,#ff5a8a,#ffb72b 35%,#35d6c0 68%,#7a5cff)}span.th[data-th$=":7"]::after{content:"Dewa";background:#2c2118}span.th[data-th]::after{position:absolute;left:0;right:0;bottom:0;z-index:3;font:800 8.5px/1.55 var(--font-display);text-align:center;color:#fff;letter-spacing:.3px;pointer-events:none}span.th[data-th$=":7"]::after{color:#ffe066}
 .wsum{font-size:10.5px;font-weight:800;color:var(--tinta-pudar);line-height:1.35;margin:0 0 6px;text-align:center}
 .overlay.homebg{background:linear-gradient(180deg,rgba(8,30,20,.5),rgba(8,30,20,.86) 42%,#0b2217 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);place-items:stretch center}
 .modal.home{position:relative;background:none;border:0;box-shadow:none;border-radius:0;width:100%;max-width:460px;height:100%;max-height:100%;margin:0;box-sizing:border-box;overflow:auto;text-align:center;
@@ -1836,14 +1837,16 @@ function gdRange(){
 /* ---------- ikon menara di HUD ---------- */
 function mnBtn(){const b=$('mnb');if(!b)return;const n=MENARA.length;b.classList.toggle('off',!n);b.querySelector('i').textContent=n||'';b.setAttribute('aria-label',n?'Menara panah '+n+' dari 3':'Menara panah belum ada')}
 function mnBusy(){const k=GD.task;return !!((k&&k.type==='menara')||(GD.plan&&GD.plan.mn))}
-const mnFree=()=>TREES.filter(t=>t.gone&&t.stump&&!t.tower),mnOk=t=>!!t&&t.gone&&!!t.stump&&!t.tower;
+const mnFree=()=>TREES.filter(t=>t.gone&&!t.tower&&!t.lake&&Math.abs(t.x)<=4.6&&Math.abs(t.z)<=10.5&&pathDist(t.x,t.z)>=.55&&!(WH&&Math.hypot(WH.x-t.x,WH.z-t.z)<1.3)&&!(PH.g&&Math.hypot(PH.x-t.x,PH.z-t.z)<1.5)&&Math.hypot(SAMP[NS].x-t.x,SAMP[NS].z-t.z)>1.4),mnOk=t=>!!t&&t.gone&&!t.tower&&!t.lake;let MPL=[];
+const mnSpotOk=(x,z)=>{const h=(a,b)=>Math.hypot(a-x,b-z);return Math.abs(x)<=4.2&&z>=-10&&z<=10&&pathDist(x,z)>=.8&&!pads.some(o=>h(o.x,o.z)<.9)&&!TREES.some(t=>(!t.gone||t.stump)&&!t.tower&&h(t.x,t.z)<(t.lake?1.2:t.ruin?1.3:t.rock?.75:.55))&&!MENARA.some(m=>h(m.x,m.z)<1)&&!(WH&&h(WH.x,WH.z)<1.3)&&!(PH.g&&h(PH.x,PH.z)<1.3)&&h(SAMP[NS].x,SAMP[NS].z)>1.5&&h(SAMP[0].x,SAMP[0].z)>1.6&&!FENCES.some(f=>h(f.x,f.z)<.8)};
+function mnSpots(F){const out=[];for(let z=-9.5;z<=9.5;z+=.5)for(let x=-4;x<=4;x+=.5)if(mnSpotOk(x,z)&&!F.some(o=>Math.hypot(o.x-x,o.z-z)<.9)&&!out.some(o=>Math.hypot(o.x-x,o.z-z)<1.3))out.push({x,z,s:1,gone:true,stump:null,refs:[],spot:true});return out}
 const MPK=new THREE.Group();MPK.visible=false;scene.add(MPK);
-function mpkUpd(){const on=!!S.mpick&&!S.over;if(S.mpick&&S.over)S.mpick=false;MPK.visible=on;if(!on)return;const L=mnFree();if(!L.length){S.mpick=false;MPK.visible=false;return}
+function mpkUpd(){const on=!!S.mpick&&!S.over;if(S.mpick&&S.over)S.mpick=false;MPK.visible=on;if(!on)return;const L=MPL.filter(mnOk);if(!L.length){S.mpick=false;MPK.visible=false;return}
   while(MPK.children.length<L.length){const g=new THREE.Group(),o={transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide};
-    const r=new THREE.Mesh(new THREE.RingGeometry(.36,.5,32),bas(0xffe066,Object.assign({opacity:.95},o)));r.rotation.x=-Math.PI/2;r.position.y=.08;r.renderOrder=50;g.add(r);
-    const a=new THREE.Mesh(G.cone,bas(0xff5a3a,{depthTest:false}));a.scale.set(.15,.32,.15);a.rotation.x=Math.PI;a.renderOrder=51;g.add(a);MPK.add(g)}
-  const w=Math.sin(S.time*6);MPK.children.forEach((g,i)=>{const t=L[i];g.visible=!!t;if(!t)return;g.position.set(t.x,0,t.z);g.children[0].scale.setScalar(1+.12*w);g.children[1].position.y=1+.12*w})}
-function mpkTap(x,y){S.mpick=false;let b=null,bd=38;for(const t of mnFree()){const q=toScreen(t.x,.2,t.z),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=t}}if(b)mnConfirm(b);else say('Batal memilih letak menara')}
+    const r=new THREE.Mesh(new THREE.RingGeometry(.26,.38,28),bas(0xffe066,Object.assign({opacity:.95},o)));r.rotation.x=-Math.PI/2;r.position.y=.08;r.renderOrder=50;g.add(r);
+    const a=new THREE.Mesh(G.cone,bas(0xff5a3a,{depthTest:false}));a.scale.set(.11,.24,.11);a.rotation.x=Math.PI;a.renderOrder=51;g.add(a);MPK.add(g)}
+  const w=Math.sin(S.time*6);MPK.children.forEach((g,i)=>{const t=L[i];g.visible=!!t;if(!t)return;g.position.set(t.x,0,t.z);g.children[0].scale.setScalar(1+.12*w);g.children[1].position.y=.75+.1*w})}
+function mpkTap(x,y){S.mpick=false;let b=null,bd=38;for(const t of MPL.filter(mnOk)){const q=toScreen(t.x,.2,t.z),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=t}}if(b)mnConfirm(b);else say('Batal memilih letak menara')}
 function mnDlg(t,d,yes,st){const q=document.createElement('div');q.id='whq';q.className='whq';q.setAttribute('role','dialog');
   q.innerHTML='<b>'+t+'</b><p>'+d+'</p><div>'+(yes?'<button class="btn" data-mq="0">Batal</button><button class="btn main" data-mq="1">'+yes+'</button>':'<button class="btn main" data-mq="0">Oke</button>')+'</div>';
   q.addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;if(b.dataset.mq==='1')mnGo(st);else whClose()});
@@ -1852,14 +1855,13 @@ function mnAsk(){
   if(S.mpick){S.mpick=false;return}if($('whq')){whClose();return}if(S.over)return;
   if(mnBusy())return mnDlg('Menara sedang dikerjakan','Penjaga sedang mengumpulkan bahan atau membangun. Tunggu sampai selesai.');
   if(MENARA.length>=3)return mnDlg('Menara maksimal (3)','Ketuk menara di peta untuk meng-upgrade-nya jadi meriam, panah api, panah es, atau panah racun.');
-  const L=mnFree();if(!L.length)return mnDlg('Bangun menara panah?','Biaya '+costTxt(MCOST)+'. Menara dibangun di tunggul pohon, dan belum ada tunggul: tebang pohon dulu.');
-  if(L.length===1)return mnConfirm(L[0]);
-  S.sel=null;S.gd=false;S.fsel=null;S.stsel=null;S.bag=false;S.fmode=false;S.wmode=false;sheet();S.mpick=true;say('Ketuk tunggul yang ditandai untuk letak menara')}
+  {const F=mnFree();MPL=F.concat(mnSpots(F))}if(!MPL.length)return mnDlg('Bangun menara panah?','Biaya '+costTxt(MCOST)+'. Tidak ada tempat kosong di peta ini: tebang pohon dulu.');
+  S.sel=null;S.gd=false;S.fsel=null;S.stsel=null;S.bag=false;S.fmode=false;S.wmode=false;sheet();S.mpick=true;say('Ketuk salah satu tempat yang ditandai untuk letak menara')}
 function mnConfirm(st){
   if(!mnOk(st))return;destSet(st.x,st.z,1.2,.5);S.stsel=st;const no=!canPay(MCOST)&&!planCost('menara');S.stsel=null;
-  mnDlg('Bangun menara di sini?','Biaya '+costTxt(MCOST)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Menara '+MENARA.length+'/3, dibangun 12 detik di tunggul yang ditandai panah merah. '+(no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang.'),no?'':'Ya, bangun',st)}
+  mnDlg('Bangun menara di sini?','Biaya '+costTxt(MCOST)+' (punya '+GD.wood+' kayu, '+GD.stone+' batu). Menara '+MENARA.length+'/3, dibangun 12 detik di tempat yang ditandai panah merah. '+(no?'Tas Penjaga tidak muat bahan sebanyak itu: bangun gudang dulu.':'Penjaga mencari bahan dulu kalau kurang.'),no?'':'Ya, bangun',st)}
 function mnGo(st){
-  whClose();if(S.over||mnBusy()||MENARA.length>=3)return;if(GD.st){say(ST[GD.st.type].s+'!');return}if(!mnOk(st))st=freeStump();if(!st){say('Tebang pohon dulu');return}
+  whClose();if(S.over||mnBusy()||MENARA.length>=3)return;if(GD.st){say(ST[GD.st.type].s+'!');return}if(!mnOk(st)){say('Tempat itu sudah tidak kosong');return}
   S.stsel=st;S.fsel=null;if(canPay(MCOST))gdAction('menara');else if(planCost('menara')){gdAction('plan:menara');if(GD.plan)GD.plan.mn=1}else{S.stsel=null;say(WH?'Bahan tidak cukup':'Bangun gudang dulu untuk menampung bahan');sheet()}
   mnBtn()}
 function mkPetHouse(){
@@ -2075,23 +2077,56 @@ function whSpots(){
 }
 function whPick(gp){let b=null,bd=1e9;for(const o of WSPOT){const d=Math.hypot(o.x-gp.x,o.z-gp.z);if(d<bd){bd=d;b=o}}if(b){S.wp=b;WGH.position.set(b.x,0,b.z)}return b}
 function buildGudang(){
-  const g=WH.g,L=WH.lv,PI=Math.PI,wd=lam(0xb07a3a),dk=lam(0x8a5a2b),stn=lam(0x9a9c98),std=lam(0x7b7d79),rf=lam([0xa8432e,0x3f7fb6,0xd08a1c,0x7a3fb0][L-1]),win=bas(0xffe9a0),cr=lam(0xc9a15c),bl=lam(0x3fa7d6);
-  while(g.children.length)g.remove(g.children[0]);
-  const W=1+.1*(L-1),D=.74+.05*(L-1),B=L>1?.1:0,H=.56+.1*(L-1),top=L<3?H+B:1.01,ry=top+.2+.025*L;
-  part(G.box,L>1?std:dk,W+.08,L>1?.14:.06,D+.08,0,L>1?.07:.03,0,g);
-  if(L<3)part(G.box,wd,W,H,D,0,H/2+B,0,g);
-  else{part(G.box,L>3?lam(0xbfc2bc):stn,W,.5,D,0,.35,0,g);part(G.box,dk,W+.1,.05,D+.1,0,.6,0,g);part(G.box,wd,W+.06,.42,D+.06,0,.8,0,g)}
-  part(G.cone,rf,(W+.64)/2,.42+.05*L,(D+.54)/2,0,ry,0,g);
-  part(G.box,lam(0x3a2a1c),.24+.03*L,.36+.03*L,.03,0,.18+.015*L+B,D/2+.012,g);part(G.box,lam(0xe8c66a),.34,.12,.03,0,L<3?H+B-.09:.53,D/2+.04,g);
-  if(L>1)for(const q of[-1,1])part(G.box,win,.14,.14,.02,q*(W/2-.17),L<3?.45:.82,D/2+.045,g);
-  if(L>2){part(G.box,std,.14,.4,.14,W/2-.2,ry+.05,-.12,g);part(G.box,dk,.18,.05,.18,W/2-.2,ry+.27,-.12,g);part(G.sph,win,.05,.06,.05,.28,.5,D/2+.08,g)}
-  if(L>3){for(const a of[[-1,-1],[1,-1],[-1,1],[1,1]])part(G.cyl,std,.07,1.02,.07,a[0]*W/2,.51,a[1]*D/2,g);part(G.box,goldM,W+.14,.04,D+.14,0,1.03,0,g);
-    part(G.cyl,stn,.24,1.25,.24,-W/2-.32,.62,-.12,g);part(G.cyl,goldM,.26,.04,.26,-W/2-.32,1.25,-.12,g);part(G.cone,rf,.32,.42,.32,-W/2-.32,1.47,-.12,g);part(G.box,win,.1,.14,.02,-W/2-.32,.9,.13,g);part(G.sph,goldM,.055,.055,.055,0,ry+.3,0,g)}
-  if(L>1){part(G.cyl,lam(0x6b4a2a),.02,.5,.02,.12,ry+.35,0,g);part(G.box,lam([0,0x3fa7d6,0xe8c66a,0xd9534f][L-1]),.22,.13,.02,.24,ry+.53,0,g)}
-  part(G.box,cr,.24,.24,.24,W/2+.18,.12,.2,g);part(G.box,cr,.2,.2,.2,W/2+.16,.34,.18,g);part(G.cyl,bl,.13,.28,.13,-W/2-.18,.14,.34,g);part(G.sph,stn,.14,.1,.12,-W/2-.1,.06,.6,g);
-  if(L>1){part(G.box,cr,.22,.22,.22,W/2+.2,.11,-.14,g);for(let i=0;i<3;i++)part(G.cyl,dk,.05,.42,.05,-.32,i===2?.13:.05,D/2+.2+(i===2?.05:i*.1),g).rotation.z=PI/2}
-  if(L>2){part(G.cyl,bl,.12,.26,.12,W/2+.2,.13,-.42,g);part(G.sph,std,.12,.09,.1,.38,.05,D/2+.3,g)}
-  blob(.75+.08*L,g);const k=1+.08*(L-1);g.scale.set(k,k,k);
+  const g=WH.g,L=WH.lv,PI=Math.PI;while(g.children.length)g.remove(g.children[0]);
+  if(!G.pri){G.pri=new THREE.CylinderGeometry(1,1,1,3);G.pyr=new THREE.ConeGeometry(1,1,4);G.pyr.rotateY(PI/4)}
+  const wd=lam(0xb07a3a),dk=lam(0x8a5a2b),dk2=lam(0x5f4326),stn=lam(0x9a9c98),std=lam(0x7b7d79),lt=lam(0xc3c6c0),win=bas(0xffe9a0),cr=lam(0xc9a15c),bl=lam(0x3fa7d6),door=lam(0x3a2a1c),gd=goldM;
+  const gable=(m,w,h,d,x,y,z)=>{const r=part(G.pri,m,w/1.732,d,h/1.5,x,y+h/3,z,g);r.rotation.x=-PI/2;return r},pyr=(m,w,h,d,x,y,z)=>part(G.pyr,m,w/1.414,h,d/1.414,x,y+h/2,z,g),
+    crate=(x,z,k,y)=>part(G.box,cr,k,k,k,x,(y||0)+k/2,z,g),barrel=(x,z)=>{part(G.cyl,bl,.12,.26,.12,x,.13,z,g);part(G.cyl,dk2,.125,.03,.125,x,.2,z,g)},
+    flag=(c,x,y,z)=>{part(G.cyl,dk2,.018,.5,.018,x,y+.25,z,g);part(G.box,lam(c),.22,.13,.02,x+.12,y+.42,z,g)};
+  let W,D;
+  if(L===1){W=1;D=.74;const th=lam(0xd9b45a),th2=lam(0xb8923a);   /* gubuk jerami */
+    part(G.box,dk2,W+.12,.05,D+.12,0,.025,0,g);part(G.box,wd,W,.48,D,0,.29,0,g);
+    for(const a of[[-1,-1],[1,-1],[-1,1],[1,1]])part(G.cyl,dk2,.045,.6,.045,a[0]*W/2,.3,a[1]*D/2,g);
+    for(const y of[.2,.4])part(G.box,dk,W+.02,.03,D+.02,0,y,0,g);
+    gable(th,W+.3,.44,D+.3,0,.53,0);gable(th2,W+.34,.06,D+.34,0,.5,0);part(G.cyl,dk2,.03,D+.4,.03,0,.97,0,g).rotation.x=PI/2;
+    part(G.box,door,.26,.38,.03,0,.24,D/2+.012,g);part(G.box,lam(0xe8c66a),.3,.1,.03,0,.5,D/2+.03,g);
+    crate(W/2+.18,.2,.22);crate(W/2+.17,.19,.17,.22);barrel(-W/2-.18,.3);part(G.cyl,th,.14,.26,.14,-W/2-.14,.14,-.2,g).rotation.z=PI/2}
+  else if(L===2){W=1.15;D=.82;const rf=lam(0xa8432e),rf2=lam(0x7d2f20);   /* lumbung kayu */
+    part(G.box,std,W+.12,.16,D+.12,0,.08,0,g);part(G.box,wd,W,.62,D,0,.47,0,g);
+    for(const a of[[-1,-1],[1,-1],[-1,1],[1,1]])part(G.box,dk2,.08,.64,.08,a[0]*W/2,.48,a[1]*D/2,g);part(G.box,dk2,W+.04,.05,D+.04,0,.78,0,g);
+    for(const q of[-1,1]){const b=part(G.box,dk2,.04,.6,.03,q*.34,.47,D/2+.012,g);b.rotation.z=q*.6}
+    gable(rf,W+.34,.52,D+.3,0,.8,0);gable(rf2,W+.4,.07,D+.36,0,.77,0);part(G.box,rf2,.06,.05,D+.36,0,1.33,0,g);
+    for(const q of[-1,1]){part(G.box,door,.17,.42,.03,q*.09,.37,D/2+.014,g);part(G.sph,gd,.02,.02,.02,q*.03,.36,D/2+.04,g)}
+    part(G.box,lam(0xe8c66a),.36,.1,.03,0,.66,D/2+.03,g);part(G.box,win,.14,.14,.02,0,.98,D/2+.16,g);part(G.box,dk2,.18,.03,.03,0,.9,D/2+.17,g);
+    for(const q of[-1,1])part(G.box,win,.13,.14,.02,q*(W/2+.012),.5,0,g).rotation.y=PI/2;
+    part(G.box,dk2,.05,.05,.42,.3,1.16,D/2+.2,g);part(G.cyl,door,.008,.34,.008,.3,.98,D/2+.38,g);crate(.3,D/2+.38,.15,.68);
+    flag(0x3fa7d6,0,1.3,-.1);crate(W/2+.2,.22,.24);crate(W/2+.18,.2,.19,.24);crate(W/2+.22,-.12,.2);barrel(-W/2-.2,.3);barrel(-W/2-.18,0);
+    for(let i=0;i<3;i++)part(G.cyl,dk,.05,.42,.05,-.36,i===2?.13:.05,D/2+.22+(i===2?.05:i*.1),g).rotation.z=PI/2}
+  else if(L===3){W=1.3;D=.9;const rf=lam(0x3f7fb6),rf2=lam(0x2c5d8a),pl=lam(0xeadfc6);   /* rumah batu bertingkat */
+    part(G.box,std,W+.16,.12,D+.16,0,.06,0,g);part(G.box,stn,W,.52,D,0,.38,0,g);
+    for(const a of[[-.4,.2],[.42,.44],[-.1,.5],[.5,.22],[-.52,.46]])part(G.box,lt,.2,.09,.02,a[0],a[1],D/2+.006,g);
+    part(G.box,dk2,W+.12,.06,D+.12,0,.67,0,g);part(G.box,pl,W+.06,.42,D+.06,0,.91,0,g);
+    for(const x of[-W/2-.03,-.22,.22,W/2+.03])part(G.box,dk2,.05,.44,.03,x,.91,D/2+.04,g);part(G.box,dk2,W+.1,.05,D+.1,0,1.13,0,g);
+    pyr(rf,W+.5,.6,D+.5,0,1.14,0);pyr(rf2,W+.56,.08,D+.56,0,1.1,0);part(G.sph,gd,.05,.05,.05,0,1.76,0,g);
+    part(G.box,door,.28,.42,.03,0,.33,D/2+.014,g);part(G.box,lt,.38,.07,.05,0,.57,D/2+.02,g);part(G.sph,win,.05,.06,.05,.26,.48,D/2+.08,g);
+    for(const x of[-.42,0,.42])part(G.box,win,.14,.16,.02,x,.92,D/2+.05,g);
+    part(G.box,std,.16,.5,.16,W/2-.22,1.42,-.14,g);part(G.box,dk2,.2,.05,.2,W/2-.22,1.69,-.14,g);for(let i=0;i<3;i++)part(G.sph,lam(0xf3f1ea),.07+.025*i,.06+.02*i,.07+.025*i,W/2-.22+.05*i,1.82+.14*i,-.14,g);
+    part(G.box,wd,.42,.4,D*.7,W/2+.21,.32,0,g);const aw=part(G.box,rf,.5,.04,D*.7+.1,W/2+.24,.56,0,g);aw.rotation.z=-.3;part(G.box,door,.02,.26,.2,W/2+.425,.25,0,g);
+    flag(0xe8c66a,-W/2+.1,1.3,-.2);crate(-W/2-.2,.34,.24);crate(-W/2-.2,.34,.18,.24);crate(-W/2-.22,.02,.2);barrel(W/2+.2,D/2+.1);barrel(-W/2-.18,-.3);
+    for(let i=0;i<3;i++)part(G.cyl,dk,.05,.42,.05,-.4,i===2?.13:.05,D/2+.24+(i===2?.05:i*.1),g).rotation.z=PI/2;part(G.sph,std,.12,.09,.1,.44,.05,D/2+.3,g)}
+  else{W=1.45;D=1;const rf=lam(0x7a3fb0),rf2=lam(0x5a2c86),red=lam(0xd9534f);   /* benteng perbekalan */
+    part(G.box,std,W+.3,.14,D+.3,0,.07,0,g);part(G.box,lt,W,.66,D,0,.47,0,g);part(G.box,gd,W+.04,.04,D+.04,0,.8,0,g);
+    for(const a of[[-.45,.3],[.48,.55],[-.2,.62],[.55,.28],[-.55,.58],[.2,.24]])part(G.box,stn,.2,.09,.02,a[0],a[1],D/2+.006,g);
+    for(let i=-3;i<=3;i++){if(i%2)continue;part(G.box,lt,.13,.1,.08,i*.2,.87,D/2-.04,g);part(G.box,lt,.13,.1,.08,i*.2,.87,-D/2+.04,g)}
+    for(const q of[-1,1])for(const z of[-.25,.25])part(G.box,lt,.08,.1,.13,q*(W/2-.04),.87,z,g);
+    for(const a of[[-1,-1],[1,-1],[-1,1],[1,1]]){const x=a[0]*W/2,z=a[1]*D/2;part(G.cyl,stn,.2,1.2,.2,x,.6,z,g);part(G.cyl,gd,.225,.04,.225,x,1.2,z,g);part(G.cone,rf,.27,.42,.27,x,1.43,z,g);part(G.sph,gd,.035,.035,.035,x,1.66,z,g);part(G.box,win,.07,.12,.02,x,.85,z+a[1]*.2,g)}
+    part(G.box,stn,W*.62,.46,D*.62,0,1.03,0,g);part(G.box,gd,W*.62+.06,.04,D*.62+.06,0,1.27,0,g);pyr(rf,W*.62+.34,.56,D*.62+.34,0,1.28,0);pyr(rf2,W*.62+.4,.07,D*.62+.4,0,1.25,0);part(G.sph,gd,.06,.06,.06,0,1.87,0,g);
+    for(const x of[-.2,.2])part(G.box,win,.12,.16,.02,x,1.05,D*.31+.012,g);
+    part(G.box,gd,.44,.52,.03,0,.4,D/2+.01,g);part(G.box,door,.36,.46,.03,0,.37,D/2+.024,g);for(const x of[-.12,0,.12])part(G.box,std,.02,.46,.02,x,.37,D/2+.045,g);
+    for(const q of[-1,1]){part(G.box,red,.16,.34,.02,q*.42,.52,D/2+.02,g);part(G.box,gd,.16,.03,.025,q*.42,.69,D/2+.022,g);part(G.cyl,dk2,.02,.3,.02,q*.26,.3,D/2+.1,g);part(G.sph,bas(0xff9a3a),.045,.06,.045,q*.26,.49,D/2+.1,g)}
+    flag(0xd9534f,0,1.84,0);crate(W/2+.36,.36,.26);crate(W/2+.36,.36,.2,.26);crate(W/2+.4,.02,.22);barrel(-W/2-.36,.4);barrel(-W/2-.38,.1);
+    part(G.box,dk,.26,.16,.18,.5,.08,D/2+.36,g);part(G.box,gd,.28,.04,.2,.5,.18,D/2+.36,g);for(let i=0;i<3;i++)part(G.cyl,dk,.05,.42,.05,-.5,i===2?.13:.05,D/2+.3+(i===2?.05:i*.1),g).rotation.z=PI/2}
+  blob(.78+.1*L,g);const k=1+.04*(L-1);g.scale.set(k,k,k);
 }
 function mkGudang(px,pz){
   const g=new THREE.Group(),x=px==null?GD.x:px,z=pz==null?GD.z-.75:pz;g.position.set(x,0,z);
@@ -2967,7 +3002,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,DEST,getDSTP:()=>DSTP,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,mpkTap,MPK,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,DEST,getDSTP:()=>DSTP,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,mpkTap,MPK,getMPL:()=>MPL,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
