@@ -2502,16 +2502,18 @@ function stomp(e){
 let MENU=[];
 const THUMB={},TV={helm:[1.24,1.9],kacamata:[1.08,1.25],baju:[.72,2.3],sarung:[.56,1.35],celana:[.3,1.9],sepatu:[.1,1.5]};
 function thumb(k,i){const key=k+i;if(THUMB[key])return THUMB[key];if(WPN[k])return THUMB[key]=snapGD(mkWpn(k,i),WPN[k].cy,k==='sedang'?2.4:1.75,128);const O={helm:0,baju:0,sarung:0,sepatu:0,kacamata:0,celana:0};O[k]=i;return THUMB[key]=snapGD(mkGuardian(O).g,TV[k][0],TV[k][1],128)}
+/* kelangkaan item: nama dan bobot peluang muncul di gerobak pedagang */
+const RAR_N=['Biasa','Bagus','Rare','Epic','Legend','Mythic','Dewa'],RAR_W=[30,24,18,12,8,5,3];
 function pickGoods(){
-  const all=[];for(const k of WKEYS.concat(WPK))for(let i=1;i<=7;i++)if(!hasIt(k,i))all.push([k,i,R()]);
+  const all=[];for(const k of WKEYS.concat(WPK))for(let i=1;i<=7;i++)if(!hasIt(k,i))all.push([k,i,-Math.log(1-R())/RAR_W[i-1]]);
   all.sort((a,b)=>a[2]-b[2]);const ok=all.filter(q=>lvOf(q[0],q[1])<=GD.lv).slice(0,3),rest=all.filter(q=>ok.indexOf(q)<0);
   return ok.concat(rest).slice(0,5).sort((a,b)=>a[1]-b[1]).map(q=>[q[0],q[1]]);
 }
 function showShop(){
   $('modal').className='modal';$('overlay').classList.remove('homebg');
-  $('modal').innerHTML='<h1>Pedagang Keliling</h1><p>Uang: <b>'+GD.money+'</b> · Penjaga Lv '+GD.lv+' · pergi dalam '+Math.max(0,Math.ceil(MER.t))+' detik.<br>Gerobak membawa '+MER.goods.length+' dari 63 perlengkapan dan senjata. Barang yang dibeli langsung dipakai dan mengubah tampilan Penjaga.</p><div class="shop">'
+  $('modal').innerHTML='<h1>Pedagang Keliling</h1><p>Uang: <b>'+GD.money+'</b> · Penjaga Lv '+GD.lv+' · pergi dalam '+Math.max(0,Math.ceil(MER.t))+' detik.<br>Gerobak membawa '+MER.goods.length+' dari 63 perlengkapan dan senjata. Barang yang dibeli langsung dipakai dan mengubah tampilan Penjaga.<br>Peluang muncul: '+RAR_N.map((n,i)=>n+' '+RAR_W[i]+'%').join(' · ')+'.</p><div class="shop">'
     +(MER.goods.length?MER.goods.map(q=>{const k=q[0],i=q[1],own=hasIt(k,i),on=onIt(k,i),lv=lvOf(k,i),pr=WT_PR[i-1];
-      return '<div class="srow"><span class="th" data-th="'+k+':'+i+'"></span><div><b>'+nameOf(k,i)+'</b><span>'+descOf(k,i)+'</span><span class="sl">'+catOf(k)+' · butuh Lv '+lv+'</span></div><button class="btn'+(own?'':' evo')+'" data-buy="'+k+':'+i+'"'+(on||(!own&&(GD.money<pr||GD.lv<lv))?' disabled':'')+'>'+(on?'Dipakai':own?'Pakai':GD.lv<lv?'Lv '+lv:pr)+'</button></div>'}).join(''):'<p class="hint">Semua perlengkapan sudah kamu miliki.</p>')
+      return '<div class="srow"><span class="th" data-th="'+k+':'+i+'"></span><div><b>'+nameOf(k,i)+'</b><span>'+descOf(k,i)+'</span><span class="sl">'+RAR_N[i-1]+' ('+RAR_W[i-1]+'%) · '+catOf(k)+' · butuh Lv '+lv+'</span></div><button class="btn'+(own?'':' evo')+'" data-buy="'+k+':'+i+'"'+(on||(!own&&(GD.money<pr||GD.lv<lv))?' disabled':'')+'>'+(on?'Dipakai':own?'Pakai':GD.lv<lv?'Lv '+lv:pr)+'</button></div>'}).join(''):'<p class="hint">Semua perlengkapan sudah kamu miliki.</p>')
     +'</div><p class="hint" style="margin:0 0 4px">Pakaian Penjaga sekarang</p><div class="shopgd" id="shopgd"></div>'+wearRow()+'<button class="btn main" data-back="1">Tutup</button>';
   try{$('modal').querySelectorAll('[data-th]').forEach(e=>{const q=e.dataset.th.split(':');e.appendChild(thumb(q[0],+q[1]))});$('shopgd').appendChild(gdPortrait())}catch(e){}
 }
