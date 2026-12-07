@@ -750,7 +750,7 @@ function buildMonster(type,stage,mix){
     for(let i=0;i<6;i++){const a=i/6*TAU,c=i%2?T2.color:T.color;part(G.sph,mk(c,{emissive:c,emissiveIntensity:.6}),.1,.1,.1,Math.cos(a)*.98,Math.sin(a*3)*.14,Math.sin(a)*.98,orb)}
     A.spins.push(orb);
     for(let i=0;i<3;i++)part(G.cone,mk(0xffd23c,{emissive:0xffa800,emissiveIntensity:.5}),.07,.24,.07,(i-1)*.16,.6+(i===1?.07:0),.2,head)}
-  g.scale.setScalar([1,1.28,1.62,1.9][fst]);
+  g.scale.setScalar([1,1.28,1.62,1.75][fst]);
   g.userData={body,head,A};outline(g,.02,.09);
   return g;
 }
@@ -2556,7 +2556,7 @@ function boneSkill(e,dt){const k=e.kind;
 function spawn(kind,d0,br){kolSee('m'+(MAP.ch||1)+kind);
   const K=KINDS[kind],n=S.wave,b=buildEnemy(kind),WS=S.wsp;
   const hm=MAP.hpm||1,hp=24*Math.pow(1.165,n-1)*K.hp*(1+(hm-1)*Math.min(1,.45+.55*(n-1)/7))*SEA(WX.sea).hp*(WS?(kind==='mini'||kind==='boss'?WS.big:WS.hp):1);
-  const e=Object.assign(b,{kind,hp,max:hp,sp:1.15*K.sp*CHM(1.12,1.2)*(WS?WS.sp:1),sk:3+R()*4,gold:WS&&WS.rw>1,fm:(WS?WS.fen:1)*(!MAP.ch&&kind==='tank'?1.8:1),rw:Math.round((K.rw+Math.floor(n/4))*CHM(1.6,2.4)*(WS?WS.rw:1)),size:K.size,color:K.color,d:d0||0,x:0,z:0,cy:K.size,fly:!!K.fly,hopT:R()*.7,buff:1,slowT:0,slowF:0,hit:0,dead:false,ph:R()*TAU});
+  const e=Object.assign(b,{kind,hp,max:hp,sp:1.15*K.sp*CHM(1.12,1.2)*(WS?WS.sp:1),sk:3+R()*4,gold:WS&&WS.rw>1,fm:(WS?WS.fen:1)*(!MAP.ch&&kind==='tank'?1.8:1),rw:Math.round((K.rw+Math.floor(n/4))*CHM(1.6,2.4)*((MAP.ch||1)===1?.7:1)*(WS?WS.rw:1)),size:K.size,color:K.color,d:d0||0,x:0,z:0,cy:K.size,fly:!!K.fly,hopT:R()*.7,buff:1,slowT:0,slowF:0,hit:0,dead:false,ph:R()*TAU});
   e.big=kind==='boss'?5:kind==='mini'?3:0;e.br=br||null;
   if(d0==null&&BRS.length&&!e.big&&R()<.25+.12*BRS.length)e.br=BRS[Math.floor(R()*BRS.length)];
   e.dmin=e.br?e.br.J-e.br.len:0;if(d0==null)e.d=e.dmin;
@@ -2786,7 +2786,7 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
 }
 /* lompat gelombang awal di peta yang sudah pernah dimenangkan */
 const SKIPN=3,canSkip=()=>S.wave===0&&!S.active&&!S.over&&(misGot(mapIdx)&1||mapIdx<GD.prog);
-function skipGain(){let g=0;for(let n=1;n<=SKIPN;n++)g+=(7+Math.floor(n*1.6))*(7+Math.floor(n/4))*CHM(1.6,2.4)+20+n*5;return Math.round(g*.8)}
+function skipGain(){let g=0;for(let n=1;n<=SKIPN;n++)g+=(7+Math.floor(n*1.6))*(7+Math.floor(n/4))*CHM(1.6,2.4)*((MAP.ch||1)===1?.7:1)+20+n*5;return Math.round(g*.8)}
 function skipEarly(){if(!canSkip())return;const g=skipGain();S.wave=SKIPN;S.coins+=g;setSeason(seasonAt(SKIPN));
   banner('Lompat ke Gel. '+(SKIPN+1),'+'+g+' koin untuk gelombang yang dilewati');jingle([523,659,784],80,'triangle',.05);hud();sheet()}
 /* misi peta: 3 medali per peta */
