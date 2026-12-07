@@ -2503,7 +2503,7 @@ let MENU=[];
 const THUMB={},TV={helm:[1.24,1.9],kacamata:[1.08,1.25],baju:[.72,2.3],sarung:[.56,1.35],celana:[.3,1.9],sepatu:[.1,1.5]};
 function thumb(k,i){const key=k+i;if(THUMB[key])return THUMB[key];if(WPN[k])return THUMB[key]=snapGD(mkWpn(k,i),WPN[k].cy,k==='sedang'?2.4:1.75,128);const O={helm:0,baju:0,sarung:0,sepatu:0,kacamata:0,celana:0};O[k]=i;return THUMB[key]=snapGD(mkGuardian(O).g,TV[k][0],TV[k][1],128)}
 /* kelangkaan item: nama dan bobot peluang muncul di gerobak pedagang */
-const RAR_N=['Biasa','Bagus','Rare','Epic','Legend','Mythic','Dewa'],RAR_W=[20,20,24,18,10,5,3];
+const RAR_N=['Biasa','Bagus','Rare','Epic','Legend','Mythic','Dewa'],RAR_W=[20,20,18,18,12,7,5];
 function pickGoods(){
   const all=[];for(const k of WKEYS.concat(WPK))for(let i=1;i<=7;i++)if(!hasIt(k,i))all.push([k,i,-Math.log(1-R())/RAR_W[i-1]]);
   all.sort((a,b)=>a[2]-b[2]);const ok=all.filter(q=>lvOf(q[0],q[1])<=GD.lv).slice(0,3),rest=all.filter(q=>ok.indexOf(q)<0);
