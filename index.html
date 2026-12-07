@@ -1071,11 +1071,53 @@ function drum(t,kick){
   else{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=6500;
     g.gain.setValueAtTime(.03,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.06)}
 }
+/* ---------- lagu hutan Chapter 1: berbagian, mengikuti suasana, instrumen hutan ---------- */
+const FOREST={
+  ch:{A:[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
+      B:[[41,[53,57,60]],[43,[55,59,62]],[40,[52,55,59]],[45,[57,60,64]]],
+      C:[[38,[50,53,57]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,61,64]]]},
+  mel:{A1:[72,0,74,76,0,79,76,0, 72,0,69,72,0,76,0,0, 69,0,72,77,0,76,72,0, 74,0,71,67,0,0,0,0],
+       A2:[72,0,74,76,79,0,81,79, 76,0,72,0,69,72,76,0, 77,0,76,77,81,0,77,0, 79,0,74,71,72,0,0,0],
+       B1:[81,0,79,77,0,72,0,77, 79,0,74,0,71,74,79,0, 76,0,71,0,67,71,76,79, 76,0,72,0,69,0,0,0],
+       B2:[77,79,81,0,84,0,81,77, 79,81,83,0,86,0,83,79, 79,0,76,0,71,0,76,79, 81,0,0,76,72,0,69,0],
+       C:[74,0,77,81,0,77,74,0, 71,0,74,79,0,74,71,0, 72,0,76,79,84,0,79,76, 73,0,76,79,81,0,79,76]},
+  form:[['A','A1'],['A','A2'],['B','B1'],['B','B2'],['C','C'],['A','A2']],
+  arp:[0,1,2,3,2,1,2,3]
+};
+let fBpm=86;
+function pluck(t,m,v){tone(t,m,.7,'sine',v);tone(t,m+12,.18,'sine',v*.35);tone(t,m+19,.07,'triangle',v*.12)}
+function flute(t,m,d,v){const o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain(),fq=mf(m);
+  o.type='sine';o.frequency.value=fq;l.frequency.value=5.2;lg.gain.setValueAtTime(.0001,t);lg.gain.linearRampToValueAtTime(fq*.007,t+d*.5);
+  l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(MG);o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02)}
+function shaker(t,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='bandpass';f.frequency.value=5200;f.Q.value=1.2;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.045);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.05)}
+function wood(t,hi){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(hi?1250:880,t);o.frequency.exponentialRampToValueAtTime(hi?1100:780,t+.04);
+  g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.06)}
+function angklung(t,m,d,v){const n=Math.max(3,Math.round(d/.055));for(let k=0;k<n;k++){const tt=t+k*d/n,vv=v*(1-k/n*.5);tone(tt,m,.07,'triangle',vv);tone(tt,m+12,.05,'sine',vv*.5)}}
+function forestDanger(){let dg=0;if(S.active)for(const e of enemies)if(!e.dead&&e.d/PLEN>dg)dg=e.d/PLEN;return dg}
+function forestStep(t){
+  const act=S.active&&!S.over,hot=act&&forestDanger()>.7;
+  fBpm+=((hot?106:act?96:86)-fBpm)*.04;
+  const F=FOREST,sd=30/fBpm,L=F.form.length*32,i=mStep%L,sec=F.form[Math.floor(i/32)],j=i%32,bar=j>>3,s=j&7,
+    pass=Math.floor(mStep/L)%2,cr=F.ch[sec[0]][bar],root=cr[0],ch=cr[1],n=F.mel[sec[1]][j];
+  if(n){if(pass&&act&&sec[0]!=='C')flute(t,n,sd*2.2,.05);else pluck(t,n,act?.07:.06)}
+  if(sec[0]==='C'&&s===0)flute(t,ch[2]+12,sd*7,.028);
+  if(act||s%2===0){const a=F.arp[s];tone(t,a===3?ch[0]+12:ch[a],sd*.9,'triangle',act?.024:.03)}
+  if(act){if(s===0||s===3||s===6)tone(t,root,sd*1.4,'triangle',.085);if(s===4)tone(t,root+7,sd*1.2,'triangle',.06)}
+  else if(s===0)tone(t,root-12,sd*7,'sine',.045);
+  if(act){if(s===0||(hot&&s===4))drum(t,true);if(s%2===1)shaker(t,hot?.05:.032);if(hot&&s%2===0&&s)shaker(t,.02);if(s===2||s===6)wood(t,s===6)}
+  else if(s===4&&bar%2===1)wood(t,false);
+  if(bar===3&&s===4)angklung(t,ch[2]+12,sd*1.8,.03);if(bar===3&&s===6)angklung(t,ch[0]+12,sd*1.8,.03);
+  return sd;
+}
 function musicTick(){
   if(!AC||!MG||!musicOn)return;
   if(mNext<AC.currentTime)mNext=AC.currentTime+.06;
   while(mNext<AC.currentTime+.2){
     if(mStep%8===0){const want=(S.active&&S.wave%5===0&&!S.over?'boss':'calm')+(MAP&&MAP.ch>1?''+MAP.ch:'');if(want!==mMode){mMode=want;mStep=0}}
+    if(mMode==='calm'){mNext+=forestStep(mNext);mStep++;continue}
     const M=MUSIC[mMode],sd=30/M.bpm,i=mStep%M.lead.length,bar=Math.floor(i/8)%4,s=i%8,t=mNext,boss=mMode[0]==='b',c2=mMode.length>4;
     const n=M.lead[i];if(n){tone(t,n,sd*1.7,M.wave,boss?.035:c2?.075:.06);if(c2&&!boss)tone(t+sd,n+12,sd*2.4,'sine',.014)}if(c2&&!boss&&s===0)tone(t,M.roots[bar]-12,sd*7.5,'sine',.06);
     if(s===0||s===3||s===6)tone(t,M.roots[bar],sd*1.5,'triangle',.09);
