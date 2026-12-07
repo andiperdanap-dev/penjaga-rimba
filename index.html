@@ -1402,12 +1402,12 @@ const WEAR={
 GD.has={};WKEYS.forEach(k=>GD.has[k]=0);
 /* ---------- senjata penjaga ---------- */
 const WPC=[0xb9853f,0x9aa3ad,0x7d8894,0xdfe6ec,0x8a4fd0,0xffc93c,0xd0281f],WP_M=[1.2,1.4,1.65,1.9,2.2,2.6,3];
-const WPN={dekat:{n:'Jarak dekat',r:1.9,cd:1,m:1.4,o:0,cy:.36,sd:'paling cepat dan paling keras',it:['Golok Kayu','Parang Besi','Kapak Perang','Pedang Baja','Keris Sakti','Pedang Emas','Pedang Naga']},
- sedang:{n:'Jarak sedang',r:3.6,cd:1.4,m:1.1,o:1,cy:.3,sd:'tusukan menembus ke musuh kedua',it:['Tombak Bambu','Tombak Besi','Trisula','Tombak Perang','Tombak Petir','Tombak Emas','Tombak Naga']},
- jauh:{n:'Jarak jauh',r:6.5,cd:2.2,m:.85,o:2,cy:.02,sd:'menyerang dari jauh',it:['Ketapel','Busur Kayu','Busur Pemburu','Busur Silang','Tongkat Sihir','Busur Emas','Busur Naga']}},WPK=Object.keys(WPN);
+const WPN={dekat:{n:'Jarak dekat',r:1.2,mn:0,cd:1,m:1.4,o:0,cy:.36,sd:'paling cepat dan paling keras, hanya musuh yang menempel',it:['Golok Kayu','Parang Besi','Kapak Perang','Pedang Baja','Keris Sakti','Pedang Emas','Pedang Naga']},
+ sedang:{n:'Jarak sedang',r:3.6,mn:1.2,cd:1.4,m:1.1,o:1,cy:.3,sd:'tusukan menembus ke musuh kedua',it:['Tombak Bambu','Tombak Besi','Trisula','Tombak Perang','Tombak Petir','Tombak Emas','Tombak Naga']},
+ jauh:{n:'Jarak jauh',r:6.5,mn:3,cd:2.2,m:.85,o:2,cy:.02,sd:'hanya menyerang musuh yang jauh',it:['Ketapel','Busur Kayu','Busur Pemburu','Busur Silang','Tongkat Sihir','Busur Emas','Busur Naga']}},WPK=Object.keys(WPN);
 GD.wk='';GD.wi=0;GD.wh={};WPK.forEach(k=>GD.wh[k]=0);
 const hasIt=(k,i)=>(WPN[k]?GD.wh[k]:GD.has[k])>>i&1,onIt=(k,i)=>WPN[k]?GD.wk===k&&GD.wi===i:GD.own[k]===i,lvOf=(k,i)=>WPN[k]?WT_LV[i-1]+(i>3?WPN[k].o:0):wLv(k,i),
-  nameOf=(k,i)=>WPN[k]?WPN[k].it[i-1]:WEAR[k].it[i-1][0],wpTxt=(k,i)=>'Serangan ×'+(WPN[k].m*WP_M[i-1]).toFixed(1)+' · jangkauan '+WPN[k].r,
+  nameOf=(k,i)=>WPN[k]?WPN[k].it[i-1]:WEAR[k].it[i-1][0],wpTxt=(k,i)=>'Serangan ×'+(WPN[k].m*WP_M[i-1]).toFixed(1)+' · jarak '+(WPN[k].mn?WPN[k].mn+'–':'0–')+WPN[k].r,
   descOf=(k,i)=>WPN[k]?wpTxt(k,i):statTxt(WEAR[k].it[i-1][2]),catOf=k=>WPN[k]?'Senjata '+WPN[k].n.toLowerCase():WEAR[k].n,wpName=()=>GD.wi&&WPN[GD.wk]?WPN[GD.wk].it[GD.wi-1]:'';
 function mkWpn(k,i){
   const g=new THREE.Group(),c=lam(WPC[i-1]),wd=lam(0x8a5a2b),iv=lam(0xf3ead7),gl=bas(i===5?0xc9a0ff:i===6?0xfff3a0:0xff7a3a);
@@ -2251,14 +2251,14 @@ function updateGD(dt){
   else if(GD.auto&&(bagFull()||carryBlock(GD.auto))){if(WH)gdGo(WH.x+.75,WH.z+.55,{type:'drop'},true);else{say('Tas penuh, bangun gudang');GD.auto=null;hudGD()}}
   else if(GD.auto==='water'&&frozen()){if(!GD.fz){GD.fz=1;say('Danau membeku, menunggu salju reda')}}
   else if(GD.auto){GD.fz=0;const t=nearNode(GD.auto);if(t)goNode(t,true);else{say(GD.auto==='stone'?'Batu habis':GD.auto==='water'?'Tidak ada danau':'Pohon habis');GD.auto=null;hudGD()}}
-  else{GD.cd-=dt;if(GD.cd<=0){const W=GD.wi?WPN[GD.wk]:null,rr=W?W.r:1.6;let b=null,bd=rr*rr;for(const e of enemies){if(e.dead)continue;const q=(e.x-GD.x)*(e.x-GD.x)+(e.z-GD.z)*(e.z-GD.z);if(q<bd){bd=q;b=e}}
+  else{GD.cd-=dt;if(GD.cd<=0){const W=GD.wi?WPN[GD.wk]:null,rr=W?W.r:1.1,mn=W?W.mn*W.mn:0;let b=null,bd=rr*rr;for(const e of enemies){if(e.dead)continue;const q=(e.x-GD.x)*(e.x-GD.x)+(e.z-GD.z)*(e.z-GD.z);if(q<bd&&q>=mn){bd=q;b=e}}
     if(b){const dm=gdDmg(),wc=W?WPC[GD.wi-1]:0xffffff,bx=b.x,bz=b.z;GD.cd=W?W.cd:1.25;GD.swing=.3;GD.g.rotation.y=Math.atan2(b.x-GD.x,b.z-GD.z);
       if(W&&GD.wk!=='dekat')bolt(new THREE.Vector3(GD.x,.75,GD.z),new THREE.Vector3(b.x,b.cy,b.z),wc,GD.wk==='jauh'?.03:.055,.16);
       damage(b,dm);spark(bx,b.cy,bz,wc,W?7:4,{speed:2,size:.07});
       if(W&&GD.wk==='sedang'){let o=null,od=1.5*1.5;for(const e of enemies){if(e.dead||e===b)continue;const q=(e.x-bx)*(e.x-bx)+(e.z-bz)*(e.z-bz);if(q<od){od=q;o=e}}
         if(o){bolt(new THREE.Vector3(bx,b.cy,bz),new THREE.Vector3(o.x,o.cy,o.z),wc,.04,.16);damage(o,Math.round(dm*.6))}}
       beep(GD.wk==='jauh'&&W?880:W?520:300,.05,'triangle',.025,-200)}}}
-  if((moving||working)&&!GD.st){GD.cd-=dt;if(GD.cd<=0){const W=GD.wi?WPN[GD.wk]:null,rr=W?W.r:1.6;let b=null,bd=rr*rr;for(const e of enemies){if(e.dead)continue;const q=(e.x-GD.x)*(e.x-GD.x)+(e.z-GD.z)*(e.z-GD.z);if(q<bd){bd=q;b=e}}
+  if(moving&&!working&&!GD.task&&!GD.auto&&!GD.plan&&!GD.st){GD.cd-=dt;if(GD.cd<=0){const W=GD.wi?WPN[GD.wk]:null,rr=W?W.r:1.1,mn=W?W.mn*W.mn:0;let b=null,bd=rr*rr;for(const e of enemies){if(e.dead)continue;const q=(e.x-GD.x)*(e.x-GD.x)+(e.z-GD.z)*(e.z-GD.z);if(q<bd&&q>=mn){bd=q;b=e}}
     if(b){GD.cd=(W?W.cd:1.25)*1.5;const wc=W?WPC[GD.wi-1]:0xffffff;if(W&&GD.wk!=='dekat')bolt(new THREE.Vector3(GD.x,.75,GD.z),new THREE.Vector3(b.x,b.cy,b.z),wc,.03,.14);spark(b.x,b.cy,b.z,wc,3,{speed:2,size:.06});damage(b,Math.round(gdDmg()*.6))}else GD.cd=.25}}
   progGD(working);GD.swing=Math.max(0,GD.swing-dt);GD.g.position.set(GD.x,0,GD.z);const w=S.time*11;
   GD.legs[0].rotation.x=moving?Math.sin(w)*.7:0;GD.legs[1].rotation.x=moving?-Math.sin(w)*.7:0;GD.body.position.y=moving?Math.abs(Math.sin(w))*.04:working?Math.abs(Math.sin(S.time*10))*.035:0;
@@ -2408,7 +2408,7 @@ function wHead(k){
 function showWeapons(){
   const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');
   let h=wHead('senjata')+'<p class="wnow"><b>Senjata:</b> '+(GD.wi?wpName()+' · '+wpTxt(GD.wk,GD.wi)+' · serangan '+gdDmg():'belum ada, Penjaga memukul dengan kapak (serangan '+gdDmg()+')')+'</p>';
-  for(const k of WPK){const W=WPN[k];h+='<p class="wnow"><b>'+W.n+':</b> jangkauan '+W.r+' · serang tiap '+W.cd+' dtk · '+W.sd+'</p><div class="wgrid">';
+  for(const k of WPK){const W=WPN[k];h+='<p class="wnow"><b>'+W.n+':</b> jarak '+W.mn+'–'+W.r+' · serang tiap '+W.cd+' dtk · '+W.sd+'</p><div class="wgrid">';
     for(let i=1;i<=7;i++){const own=hasIt(k,i),on=onIt(k,i);
       h+='<button class="wc'+(on?' on':'')+(own?'':' lock')+'" data-wi="'+k+':'+i+'"'+(own?'':' disabled')+'><span class="th" data-th="'+k+':'+i+'"></span><b>'+W.it[i-1]+'</b><i>'+(on?'dipakai':own?'Serangan ×'+(W.m*WP_M[i-1]).toFixed(1):'Lv '+lvOf(k,i)+' · '+WT_PR[i-1]+' uang')+'</i></button>'}
     if(k===WPK[0])h+='<button class="wc'+(GD.wi?'':' on')+'" data-wi="wp:0"><span class="th x">✕</span><b>Lepas</b><i>'+(GD.wi?'tanpa senjata':'dipakai')+'</i></button>';
