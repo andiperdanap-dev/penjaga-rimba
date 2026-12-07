@@ -1041,6 +1041,28 @@ function beep(f,d,type,v,slide){if(!soundOn)return;try{AC=AC||new(window.AudioCo
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);
   g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function jingle(notes,gap,type,v){notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,type,v),i*gap))}
+/* efek suara buka kartu: wuss, kilau naik, dentum + akord, hujan koin, kilau penutup */
+let SFXB=null;
+function sfxBus(){if(SFXB)return SFXB;const sr=AC.sampleRate,len=sr*1.8|0,ir=AC.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  const out=AC.createGain();out.connect(AC.destination);const cv=AC.createConvolver();cv.buffer=ir;const w=AC.createGain();w.gain.value=.35;out.connect(cv);cv.connect(w);w.connect(AC.destination);
+  const nb=AC.createBuffer(1,sr,sr),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  SFXB={out,nb};return SFXB}
+function sv(t,f,d,type,v,pan,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);let x=g;
+  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);x=p}x.connect(SFXB.out);o.start(t);o.stop(t+d+.02)}
+function sn(t,d,v,f1,f2,q){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=SFXB.nb;s.loop=true;f.type='bandpass';f.Q.value=q||1.5;
+  f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(SFXB.out);s.start(t);s.stop(t+d+.02)}
+function cardSfx(pet){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();sfxBus();
+  const F=m=>440*Math.pow(2,(m-69)/12),t=AC.currentTime+.02;
+  sn(t,.32,.09,600,5000,1.2);
+  [0,4,7,12,16,19,24,28].forEach((x,i)=>sv(t+i*.03,F(84+x),.12,'sine',.025,i%2?.4:-.4));
+  const h=t+.3;sv(h,110,.35,'sine',.22,0,38);sn(h,.25,.05,3000,800,.8);
+  for(const n of(pet?[72,76,79,84,88]:[67,72,76,79])){sv(h,F(n),.9,'triangle',.045,0);sv(h,F(n+12),.6,'sine',.018,0)}
+  for(let i=0;i<14;i++){const tt=h+.15+i*.055+Math.random()*.03,p=Math.random()*1.4-.7;sv(tt,1975+Math.random()*300,.09,'square',.01,p);sv(tt+.03,2637+Math.random()*300,.14,'sine',.02,p)}
+  if(pet)[79,84,88,91].forEach((n,i)=>sv(h+.45+i*.09,F(n),.35,'triangle',.05,0));
+  sv(h+1.05,F(96),1.4,'sine',.03,.2);sv(h+1.05,F(103),1,'sine',.015,-.2)}catch(e){}}
 
 /* ---------- musik latar (disintesis langsung, tanpa file audio) ---------- */
 const MUSIC={
@@ -1109,16 +1131,16 @@ function noiseHit(t,d,v,ftype,fq,q,bus,pan,f2){const s=AC.createBufferSource(),f
   out.connect(bus);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
 /* instrumen */
 function pluck(t,m,v,pan){nt(t,m,.9,'sine',v,FX.lead,pan,.004);nt(t,m+12,.22,'sine',v*.4,FX.lead,pan,.003);nt(t,m+24,.06,'triangle',v*.15,FX.lead,pan,.002)}
-function flute(t,m,d,v,pan){const o=AC.createOscillator(),o2=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain(),fq=mf(m);
+function flute(t,m,d,v,pan,br){const o=AC.createOscillator(),o2=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain(),fq=mf(m);
   o.type='sine';o.frequency.value=fq;o2.type='triangle';o2.frequency.value=fq*2;const g2=AC.createGain();g2.gain.value=.12;
   l.frequency.value=5.3;lg.gain.setValueAtTime(.0001,t);lg.gain.linearRampToValueAtTime(fq*.008,t+d*.5);l.connect(lg);lg.connect(o.frequency);
   o.frequency.setValueAtTime(fq*.985,t);o.frequency.linearRampToValueAtTime(fq,t+.06);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.06);g.gain.setValueAtTime(v*.85,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g);o2.connect(g2);g2.connect(g);let out=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}out.connect(FX.lead);
-  noiseHit(t,.08,v*.5,'bandpass',fq*2,2,FX.lead,pan);
+  noiseHit(t,br?.2:.08,v*(br||.5),'bandpass',fq*2,br?1:2,FX.lead,pan);
   for(const x of[o,o2,l]){x.start(t);x.stop(t+d+.03)}}
-function pad(t,notes,d,v,bright){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.Q.value=1.2;
-  f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(bright?2000:850,t+d*.55);f.frequency.linearRampToValueAtTime(450,t+d+.3);
+function pad(t,notes,d,v,bright,hi){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(bright?(hi||2000):850,t+d*.55);f.frequency.linearRampToValueAtTime(450,t+d+.3);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.4);g.gain.setValueAtTime(v,t+d*.8);g.gain.linearRampToValueAtTime(.0001,t+d+.35);
   f.connect(g);g.connect(FX.pad);
   for(const n of notes)for(const dt of[-8,8]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+d+.4)}}
@@ -1148,46 +1170,116 @@ function bird(t){const o=AC.createOscillator(),g=AC.createGain(),f0=2400+Math.ra
     g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.018,tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+.08)}
   let out=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}o.connect(g);out.connect(FX.amb);o.start(t);o.stop(t+n*.11+.05)}
 const SCALE_C=[0,2,4,5,7,9,11];
-function dia3(n){const pc=((n%12)+12)%12,i=SCALE_C.indexOf(pc);if(i<0)return n-4;const j=i-2,o=j<0?-12:0;return n-pc+SCALE_C[(j+7)%7]+o}
+function dia3(n,SC){SC=SC||SCALE_C;const pc=((n%12)+12)%12,i=SC.indexOf(pc);if(i<0)return n-4;const j=i-2,o=j<0?-12:0;return n-pc+SC[(j+7)%7]+o}
 function forestDanger(){let dg=0;if(S.active)for(const e of enemies)if(!e.dead&&e.d/PLEN>dg)dg=e.d/PLEN;return dg}
+/* instrumen Chapter 2 (makam) */
+function box(t,m,v,pan){nt(t,m,1.3,'sine',v,FX.lead,pan,.003);nt(t,m+12,.4,'sine',v*.3,FX.lead,pan,.002);nt(t,m+17.6,.18,'sine',v*.14,FX.lead,-pan,.002)}
+function choir(t,m,d,v,pan){const g=AC.createGain(),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain(),fq=mf(m),os=[];
+  f1.type='bandpass';f1.frequency.value=720;f1.Q.value=2.5;f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=3;
+  l.frequency.value=4.6;lg.gain.value=fq*.005;l.connect(lg);
+  for(const dt of[-12,0,12]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fq;o.detune.value=dt;lg.connect(o.frequency);o.connect(f1);o.connect(f2);os.push(o)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.2);g.gain.setValueAtTime(v*.9,t+d*.75);g.gain.linearRampToValueAtTime(.0001,t+d+.2);
+  f1.connect(g);f2.connect(g);let out=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}out.connect(FX.pad);
+  for(const x of os.concat([l])){x.start(t);x.stop(t+d+.25)}}
+function bell(t,m,v){nt(t,m,2.6,'sine',v,FX.amb,0,.003);nt(t,m+12,1.6,'sine',v*.5,FX.amb,.2,.003);nt(t,m+19.02,1,'sine',v*.3,FX.amb,-.2,.003);nt(t,m+24.5,.6,'sine',v*.2,FX.amb,0,.003)}
+function owl(t){for(const k of[0,.42]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(410,t+k);o.frequency.linearRampToValueAtTime(350,t+k+.28);
+  g.gain.setValueAtTime(.0001,t+k);g.gain.exponentialRampToValueAtTime(.022,t+k+.05);g.gain.exponentialRampToValueAtTime(.0001,t+k+.3);o.connect(g);g.connect(FX.amb);o.start(t+k);o.stop(t+k+.32)}}
+function wind(t,d,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseL;s.loop=true;f.type='bandpass';f.Q.value=3;
+  f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(1000+Math.random()*600,t+d*.5);f.frequency.linearRampToValueAtTime(320,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.5);g.gain.linearRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(FX.amb);s.start(t);s.stop(t+d+.05)}
+/* instrumen Chapter 3 (gurun) */
+function oud(t,m,v,pan){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),fq=mf(m);o.type='sawtooth';
+  o.frequency.setValueAtTime(fq*.97,t);o.frequency.exponentialRampToValueAtTime(fq,t+.03);
+  f.type='lowpass';f.Q.value=4;f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(500,t+.4);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.65);
+  o.connect(f);f.connect(g);let out=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}out.connect(FX.lead);o.start(t);o.stop(t+.7);
+  nt(t,m,.5,'triangle',v*.5,FX.lead,pan,.003)}
+function doum(t,v){tom(t,38,v)}
+function tek(t,v,pan){noiseHit(t,.045,v,'bandpass',3200,1.5,FX.perc,pan);nt(t,88,.04,'sine',v*.5,FX.perc,pan,.002)}
+function riq(t,v,pan){noiseHit(t,.11,v,'highpass',7000,.8,FX.perc,pan);noiseHit(t+.025,.08,v*.6,'highpass',8000,.8,FX.perc,-pan)}
+function clap(t,v){for(const k of[0,.011,.022])noiseHit(t+k,.09,v,'bandpass',1300,1.2,FX.perc,0)}
+function zill(t,v){nt(t,100,1.2,'sine',v,FX.amb,.3,.002);nt(t,107.2,.8,'sine',v*.6,FX.amb,-.3,.002)}
+/* perkusi bersama untuk Chapter 1 */
+function drumsRimba(c){const{t,s,bar,j,si,hot}=c;
+  if(s===0||(s===5&&bar%2===1)||(hot&&s===4))kick(t,.2);
+  if(s===4)snare(t,hot?.09:.07);
+  shaker(t,s%2?(hot?.05:.035):.018,s%2?.35:-.35);
+  if(s===2||(s===7&&bar!==3))wood(t,s===7,-.4)}
+function fillsCommon(c){const{t,s,bar,j,si,hot}=c;
+  if(bar===3&&s>=5&&(si===1||si===3||si===4||hot)){snare(t,.03);tom(t,[0,0,0,0,0,52,48,45][s],.13)}
+  if(j===0&&(si===2||si===4||si===5))crash(t,.06);
+  if(bar===3&&s===0&&(si===1||si===3))riser(t,c.sd*8,.035)}
+const SCALE_D3=[0,2,3,6,7,9,10];
+const SONGS={
+  1:Object.assign(FOREST,{bpm:[84,98,108],sw:.11,hi:2000,
+    lead:pluck,lead2:(t,m,d,v,p)=>flute(t,m,d,v,p),
+    arpI:(t,m,sd,act,p)=>nt(t,m,sd*.9,'triangle',act?.024:.028,FX.lead,p,.004),
+    drums:c=>{drumsRimba(c);fillsCommon(c)},
+    calm:c=>{if(c.s===4&&c.bar%2===1)wood(c.t,false,.4);if(Math.random()<.05)bird(c.t+Math.random()*c.sd)},
+    motif:(t,m,d)=>angklung(t,m,d,.03)}),
+  2:{ch:{A:[45,41,38,40],B:[41,43,48,40],C:[38,45,46,40]},
+    pad:{A:[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,56,59,62]],
+         B:[[53,57,60,64],[55,59,62,65],[52,55,60,64],[52,56,59,64]],
+         C:[[50,53,57,62],[52,57,60,64],[50,53,58,62],[52,56,59,64]]},
+    mel:{A1:[76,0,72,0,69,0,72,76, 77,0,76,0,72,0,69,0, 74,0,77,0,74,0,69,0, 71,0,68,0,71,74,76,0],
+         A2:[81,0,76,0,72,76,81,0, 77,0,81,0,84,0,81,77, 74,0,77,74,69,0,65,0, 71,0,68,0,64,0,0,0],
+         B1:[72,0,77,0,81,0,77,72, 74,0,79,0,83,0,79,74, 76,0,72,0,79,0,76,72, 80,0,76,0,71,0,68,0],
+         B2:[84,0,81,77,81,0,84,86, 83,0,79,74,79,0,83,84, 88,0,84,79,76,0,79,84, 83,0,80,0,76,0,0,0],
+         C:[74,0,77,81,0,77,74,72, 72,0,76,81,0,76,72,69, 70,0,74,77,82,0,77,74, 71,0,68,71,76,0,80,83]},
+    form:[['A','A1'],['A','A2'],['B','B1'],['B','B2'],['C','C'],['A','A2']],arp:[0,1,2,3,2,1,2,3],
+    bpm:[76,90,102],sw:0,hi:1300,
+    lead:box,lead2:(t,m,d,v,p)=>choir(t,m,d,v*.9,p),
+    arpI:(t,m,sd,act,p)=>act?nt(t,m,sd*.6,'square',.009,FX.lead,p,.002):nt(t,m+12,sd*1.5,'sine',.02,FX.lead,p,.003),
+    drums:c=>{const{t,s,bar,hot}=c;
+      if(s===0||(s===6&&bar%2===1)||(hot&&s===3))tom(t,33,.24);
+      if(s===4){snare(t,hot?.08:.06);noiseHit(t,.45,.03,'bandpass',1400,.8,FX.amb,0)}
+      wood(t,s%2===1,s%2?.5:-.5);if(hot&&s%2)shaker(t,.03,.3);fillsCommon(c)},
+    calm:c=>{const{t,s,j,root}=c;if(s%2===0)wood(t,s%4===0,s%4?.5:-.5);if(j===0)bell(t,root+24,.03);
+      if(Math.random()<.012)owl(t);if(Math.random()<.008)wind(t,3,.02)},
+    motif:(t,m,d)=>bell(t,m+12,.012)},
+  3:{ch:{A:[38,39,36,38],B:[43,36,39,38],C:[36,43,39,38]},
+    pad:{A:[[62,66,69,72],[63,67,70,74],[60,63,67,70],[62,66,69,74]],
+         B:[[55,58,62,67],[60,63,67,72],[58,63,67,70],[57,62,66,69]],
+         C:[[60,63,67,70],[58,62,67,70],[58,63,67,70],[57,62,66,72]]},
+    mel:{A1:[74,0,75,74,72,0,70,69, 70,0,67,0,70,72,75,0, 72,0,70,67,63,0,67,70, 69,70,69,66,62,0,0,0],
+         A2:[74,75,78,0,79,78,75,74, 79,0,78,75,74,0,70,0, 75,74,72,0,70,69,67,0, 66,67,69,70,74,0,0,0],
+         B1:[79,0,74,0,70,74,79,81, 79,0,75,0,72,0,67,0, 70,0,75,79,82,0,79,75, 78,0,74,0,69,0,66,0],
+         B2:[86,0,82,79,82,0,86,87, 84,0,79,75,79,0,84,82, 82,0,79,75,79,0,82,87, 86,0,81,78,74,0,0,0],
+         C:[72,0,75,79,0,75,72,70, 70,0,74,79,0,74,70,67, 67,0,70,75,79,0,75,70, 69,0,72,74,78,0,81,78]},
+    form:[['A','A1'],['A','A2'],['B','B1'],['B','B2'],['C','C'],['A','A2']],arp:[0,1,2,3,2,1,2,3],sc:SCALE_D3,
+    bpm:[90,104,116],sw:.06,hi:1700,
+    lead:oud,lead2:(t,m,d,v,p)=>flute(t,m,d,v,p,.9),
+    arpI:(t,m,sd,act,p)=>oud(t,m,act?.016:.02,p),
+    drums:c=>{const{t,s,k,hot}=c;
+      if(s===0||s===4||(hot&&s===7))doum(t,.2);
+      if(s===1||s===3||s===6)tek(t,.07,s===3?.3:-.3);else if(hot)tek(t,.03,.2);
+      if(s%2===1)riq(t,hot?.035:.025,.4);
+      if(k==='B'&&s===4)clap(t,.05);fillsCommon(c)},
+    calm:c=>{const{t,s,bar,j}=c;if(s===0&&bar%2===0)doum(t,.06);if(j===0)zill(t,.02);if(Math.random()<.012)wind(t,3.5,.022)},
+    calmBass:(t,root,sd)=>pad(t,[root,root+7],sd*8,.012,false),
+    motif:(t,m,d)=>{for(let q=0;q<5;q++)oud(t+q*d/5,m,.025*(1-q*.12),.2)}}
+};
 function forestStep(t0){
-  fxInit();
+  fxInit();const SG=SONGS[(MAP&&MAP.ch)||1]||SONGS[1];
   const act=S.active&&!S.over,hot=act&&forestDanger()>.7;
-  fBpm+=((hot?108:act?98:84)-fBpm)*.04;FX.dl.delayTime.setTargetAtTime(Math.min(.9,45/fBpm),AC.currentTime,.5);
-  const F=FOREST,sd=30/fBpm,L=F.form.length*32,i=mStep%L,si=Math.floor(i/32),sec=F.form[si],k=sec[0],j=i%32,bar=j>>3,s=j&7,
-    pass=Math.floor(mStep/L)%2,root=F.ch[k][bar],nroot=F.ch[(F.form[(si+(bar===3?1:0))%F.form.length])[0]][(bar+1)%4],
-    pc=F.pad[k][bar],n=F.mel[sec[1]][j],t=t0+(s%2?sd*.11:0);
-  /* melodi utama + harmoni kedua di bagian B saat gelombang */
+  fBpm+=((hot?SG.bpm[2]:act?SG.bpm[1]:SG.bpm[0])-fBpm)*.04;FX.dl.delayTime.setTargetAtTime(Math.min(.9,45/fBpm),AC.currentTime,.5);
+  const sd=30/fBpm,L=SG.form.length*32,i=mStep%L,si=Math.floor(i/32),sec=SG.form[si],k=sec[0],j=i%32,bar=j>>3,s=j&7,
+    pass=Math.floor(mStep/L)%2,root=SG.ch[k][bar],nroot=SG.ch[SG.form[(si+(bar===3?1:0))%SG.form.length][0]][(bar+1)%4],
+    pc=SG.pad[k][bar],n=SG.mel[sec[1]][j],t=t0+(s%2?sd*SG.sw:0),c={t,sd,s,bar,j,si,k,hot,root};
   if(n){const fl=act&&(pass||k==='B')&&k!=='C';
-    if(fl)flute(t,n,sd*2.3,.05,-.15);else pluck(t,n,act?.07:.062,-.15);
-    if(act&&k==='B')pluck(t+.01,dia3(n),.035,.45);
-    if(!act&&pass&&s%4===0)pluck(t+sd*.5,n+12,.02,.5)}
-  if(k==='C'&&s===0)flute(t,pc[3]+12,sd*7.5,.03,.35);
-  /* pad akord: gelap saat santai, terang saat gelombang */
-  if(s===0)pad(t,pc,sd*8,act?.011:.008,act);
-  /* arpeggio marimba, kiri-kanan */
-  if(act||s%2===0){const a=F.arp[s];nt(t,a===3?pc[0]+12:pc[a],sd*.9,'triangle',act?.024:.028,FX.lead,s%2?.55:-.55,.004)}
-  /* bass */
+    if(fl)SG.lead2(t,n,sd*2.3,.05,-.15);else SG.lead(t,n,act?.07:.062,-.15);
+    if(act&&k==='B')SG.lead(t+.01,dia3(n,SG.sc),.035,.45);
+    if(!act&&pass&&s%4===0)SG.lead(t+sd*.5,n+12,.02,.5)}
+  if(k==='C'&&s===0)SG.lead2(t,pc[3]+12,sd*7.5,.028,.35);
+  if(s===0)pad(t,pc,sd*8,act?.011:.008,act,SG.hi);
+  if(act||s%2===0){const a=SG.arp[s];SG.arpI(t,a===3?pc[0]+12:pc[a],sd,act,s%2?.55:-.55)}
   if(act){
     if(hot){bassN(t,root+(s%2?12:0),sd*.9,.11)}
     else{if(s===0)bassN(t,root,sd*1.6,.12);if(s===3)bassN(t,root,sd*.9,.1);if(s===5)bassN(t,root+12,sd*.8,.08);if(s===6)bassN(t,root+7,sd*.9,.09);
       if(s===7)bassN(t,nroot+(nroot>root?-1:1),sd*.8,.08)}
-  }else if(s===0)nt(t,root-12,sd*7.5,'sine',.05,FX.bass,0,.3);
-  /* drum */
-  if(act){
-    if(s===0||(s===5&&bar%2===1)||(hot&&s===4))kick(t,.2);
-    if(s===4)snare(t,hot?.09:.07);
-    shaker(t,s%2?(hot?.05:.035):.018,s%2?.35:-.35);
-    if(s===2||(s===7&&bar!==3))wood(t,s===7,-.4);
-    if(bar===3&&s>=5&&(si===1||si===3||si===4||hot)){snare(t,.03);tom(t,[0,0,0,0,0,52,48,45][s],.13)}
-    if(j===0&&(si===2||si===4||si===5))crash(t,.06);
-    if(bar===3&&s===0&&(si===1||si===3))riser(t,sd*8,.035);
-  }else{
-    if(s===4&&bar%2===1)wood(t,false,.4);
-    if(Math.random()<.05)bird(t+Math.random()*sd);
-  }
-  /* motif angklung di akhir bagian */
-  if(bar===3&&s===4)angklung(t,pc[2]+12,sd*1.8,.03);if(bar===3&&s===6)angklung(t,pc[0]+12,sd*1.8,.03);
+    SG.drums(c);
+  }else{if(s===0)(SG.calmBass?SG.calmBass(t,root,sd):nt(t,root-12,sd*7.5,'sine',.05,FX.bass,0,.3));SG.calm(c)}
+  if(bar===3&&s===4)SG.motif(t,pc[2]+12,sd*1.8);if(bar===3&&s===6)SG.motif(t,pc[0]+12,sd*1.8);
   return sd;
 }
 function musicTick(){
@@ -1195,7 +1287,7 @@ function musicTick(){
   if(mNext<AC.currentTime)mNext=AC.currentTime+.06;
   while(mNext<AC.currentTime+.2){
     if(mStep%8===0){const want=(S.active&&S.wave%5===0&&!S.over?'boss':'calm')+(MAP&&MAP.ch>1?''+MAP.ch:'');if(want!==mMode){mMode=want;mStep=0}}
-    if(mMode==='calm'){mNext+=forestStep(mNext);mStep++;continue}
+    if(mMode.slice(0,4)==='calm'){mNext+=forestStep(mNext);mStep++;continue}
     const M=MUSIC[mMode],sd=30/M.bpm,i=mStep%M.lead.length,bar=Math.floor(i/8)%4,s=i%8,t=mNext,boss=mMode[0]==='b',c2=mMode.length>4;
     const n=M.lead[i];if(n){tone(t,n,sd*1.7,M.wave,boss?.035:c2?.075:.06);if(c2&&!boss)tone(t+sd,n+12,sd*2.4,'sine',.014)}if(c2&&!boss&&s===0)tone(t,M.roots[bar]-12,sd*7.5,'sine',.06);
     if(s===0||s===3||s===6)tone(t,M.roots[bar],sd*1.5,'triangle',.09);
@@ -2360,7 +2452,7 @@ function buildMenara(m){
 }
 /* ---------- riset menara ---------- */
 const RS_MAX=5,RS_PR=[300,700,1300,2200,3500],RS_DL=[0,1,1,2,2,3],RS_KOIN=[0,150,320,560];
-const rsLv=k=>(GD.rs&&GD.rs[k])|0,rsM=k=>1+.1*rsLv(k),rsDep=k=>RS_DL[rsLv(k)],rsFound=k=>!!(GD.kol&&GD.kol.s['t'+k]),
+const rsLv=k=>(GD.rs&&GD.rs[k])|0,rsM=k=>1+.06*rsLv(k),rsDep=k=>RS_DL[rsLv(k)],rsFound=k=>!!(GD.kol&&GD.kol.s['t'+k]),
   rsKoin=L=>Math.round(RS_KOIN[L]*CHM(1.5,2.2)),rsTotal=()=>Object.keys(MK).reduce((a,k)=>a+rsLv(k),0);
 /* riset hero: pola sama, data di GD.rh */
 const RH_K=['leaf','water','fire','elec'],RH_DL=[0,0,0,0,0,0],
@@ -2372,15 +2464,15 @@ function rsBuy(v){const[t,k]=v.split(':'),h=t==='h',L=h?rhLv(k):rsLv(k);
 function rsRow(t,k){const h=t==='h',T=h?TYPES[k]:null,K=h?null:MK[k],L=h?rhLv(k):rsLv(k),f=h?rhFound(k):rsFound(k),mx=L>=RS_MAX,pr=RS_PR[L];
   const DL=h?RH_DL:RS_DL,dl=DL[L],nx=mx?0:DL[L+1],nm=h?T.name[0]+' ('+T.el+')':K.n,lvTx=d=>h?'tahap '+(d+1)+' ('+T.name[d]+')':'Lv '+d;
   const dots='<i class="rsd">'+[0,1,2,3,4].map(i=>'<u class="'+(i<L?'on':'')+'"></u>').join('')+'</i>';
-  const now=f?'Serangan +'+L*10+'%'+(dl?' · pasang langsung '+lvTx(dl):h?'':' · belum bisa dipasang langsung')+(h&&L>=4?' · fusi Tetua terbuka':''):(h?'Kartu belum ditemukan: panggil '+T.name[0]+' sekali saat bermain':'Kartu belum ditemukan: bangun '+K.n.toLowerCase()+' sekali saat bermain');
-  const next=!f||mx?'':'Berikutnya: serangan +'+(L+1)*10+'%'+(nx>dl?' · <b>pasang langsung '+lvTx(nx)+'</b>':'')+(h&&L+1===4?' · <b>fusi 2 '+T.el+' jadi Tetua</b>':'');
+  const now=f?'Serangan +'+L*(h?10:6)+'%'+(dl?' · pasang langsung '+lvTx(dl):h?'':' · belum bisa dipasang langsung')+(h&&L>=4?' · fusi Tetua terbuka':''):(h?'Kartu belum ditemukan: panggil '+T.name[0]+' sekali saat bermain':'Kartu belum ditemukan: bangun '+K.n.toLowerCase()+' sekali saat bermain');
+  const next=!f||mx?'':'Berikutnya: serangan +'+(L+1)*(h?10:6)+'%'+(nx>dl?' · <b>pasang langsung '+lvTx(nx)+'</b>':'')+(h&&L+1===4?' · <b>fusi 2 '+T.el+' jadi Tetua</b>':'');
   const kp=h?'h'+k+Math.min(2,dl):'t'+k;
   return '<div class="rsrow'+(f?'':' no')+'"><span class="kp" '+(f?'data-kp="'+kp+'"':'')+'>'+(f?'':'?')+'</span><div class="rst"><b>'+(f?nm:'???')+'</b>'+dots+'<span>'+now+'</span>'+(next?'<span class="rsn">'+next+'</span>':'')+'</div>'
     +'<button class="btn'+(mx?'':' evo')+'" data-rs="'+t+':'+k+'"'+(mx||!f||GD.money<pr?' disabled':'')+'>'+(mx?'Maks':f?'Riset<small>'+pr+' uang</small>':'Terkunci')+'</button></div>'}
 function showRiset(tab,fk){tab=tab==='h'?'h':'m';const M=$('modal');M.className='modal';$('overlay').classList.remove('homebg');const h=tab==='h',nT=Object.keys(MK).length*RS_MAX,nH=RH_K.length*RS_MAX;
   M.innerHTML='<h1>Riset</h1><p class="wnow">Uang '+GD.money+'</p><div class="ktabs rstabs"><button class="wt'+(h?'':' on')+'" data-ris="m">Menara<i>'+rsTotal()+'/'+nT+'</i></button><button class="wt'+(h?' on':'')+'" data-ris="h">Hero<i>'+rhTotal()+'/'+nH+'</i></button></div>'
     +(h?'<p class="hint" style="text-align:left">Tiap level riset menambah serangan hero itu 10% (juga saat jadi bagian fusi). Hero tetap dipanggil dan dievolusi seperti biasa saat bermain. Riset 4 membuka fusi dua hero tahap 3 berelemen sama menjadi wujud Tetua: serangan ganda 130% dan jurus elemen tiap 3 tembakan.</p>'
-      :'<p class="hint" style="text-align:left">Tiap level riset menambah serangan menara itu 10% (jurusnya juga). Riset 1, 3, dan 5 membuka pemasangan langsung Lv 1, 2, dan 3: saat bermain, ketuk ikon menara, pilih tempat, lalu bayar koin. Menara langsung berdiri tanpa dibangun Penjaga. Tetap maksimal 3 menara per peta.</p>')
+      :'<p class="hint" style="text-align:left">Tiap level riset menambah serangan menara itu 6% (jurusnya juga). Riset 1, 3, dan 5 membuka pemasangan langsung Lv 1, 2, dan 3: saat bermain, ketuk ikon menara, pilih tempat, lalu bayar koin. Menara langsung berdiri tanpa dibangun Penjaga. Tetap maksimal 3 menara per peta.</p>')
     +'<div class="rslist">'+(h?ORDER:Object.keys(MK)).map(k=>rsRow(tab,k)).join('')+'</div>'
     +(h?'':'<p class="hint">Biaya pasang langsung saat bermain: Lv 1 '+RS_KOIN[1]+' · Lv 2 '+RS_KOIN[2]+' · Lv 3 '+RS_KOIN[3]+' koin (lebih mahal di Chapter 2 dan 3).</p>')+'<button class="btn main" data-back="1" style="margin-top:12px">Kembali</button>';
   M.querySelectorAll('[data-kp]').forEach(e=>{try{e.appendChild(kolSnap(e.dataset.kp,128))}catch(er){}});
@@ -2921,7 +3013,7 @@ function showKartu(k){const M=$('modal'),x=kolAll().find(q=>q.k===k);if(!x||!GD.
   if(!GD.kol.o[k]){fx=1;GD.kol.o[k]=1;GD.money+=bon;rw='<div class="krw">Kartu baru dibuka: <b>+'+bon+' uang</b>'+(bon>20?' (bonus kartu pet)':'');
     if(R()<.05){const c=[];for(const w of WKEYS)for(let i=1;i<=7;i++)if(!hasIt(w,i)){c.push([w,i]);break}
       if(c.length){const p=c[Math.floor(R()*c.length)];GD.has[p[0]]|=1<<p[1];item=WEAR[p[0]].it[p[1]-1][0];rw+='<br>Beruntung! Dapat <b>'+WEAR[p[0]].it[p[1]-1][0]+'</b> untuk Rumah Penjaga'}}
-    rw+='</div>';saveGD();jingle([659,784,1047],90,'triangle',.05)}
+    rw+='</div>';saveGD();cardSfx(bon>20)}
   M.className='modal';M.innerHTML='<div class="kdet'+(fx?' flip':'')+'" style="--kc:'+x.c+'"><div class="kbig" id="kbig"></div><small>'+x.g+'</small><h1>'+x.n+'</h1>'+rw+'<div class="kst">'+st.h+'</div><p>'+st.d+'</p></div><button class="btn main" data-kol="'+tab+'" style="margin-top:12px">Kembali ke koleksi</button>';
   M.scrollTop=0;try{$('kbig').appendChild(kolSnap(k,256))}catch(e){}if(fx)kolFx(item,bon)}
 let CHREV=0;
