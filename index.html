@@ -2258,6 +2258,33 @@ function progGD(on){const k=GD.task,D=on&&k?PDUR[k.type]:0;
   if(!D){if(PROG.style.display!=='none')PROG.style.display='none';return}
   const p=clamp(GD.work/D,0,1),q=toScreen(GD.x,2,GD.z);PROG.style.display='block';PROG.style.left=q[0]+'px';PROG.style.top=q[1]+'px';
   PLB.textContent=PNM[k.type]+' '+Math.round(p*100)+'% · '+Math.max(0,Math.ceil(D-GD.work))+' dtk';PFI.style.width=p*100+'%'}
+/* tempo ayunan tiap item (detik) dan saat pukulan mengenai (bagian dari ayunan) */
+const WSW={dekat:[.3,.34,.5,.38,.3,.42,.46],sedang:[.36,.42,.5,.46,.38,.44,.52],jauh:[.4,.56,.62,.74,.5,.6,.68]},WHF={dekat:.45,sedang:.44,jauh:.56};
+function gdHit(b){const W=GD.wi?WPN[GD.wk]:null,dm=gdDmg(),wc=W?WPC[GD.wi-1]:0xffffff,bx=b.x,bz=b.z;
+      if(W&&GD.wk!=='dekat')bolt(new THREE.Vector3(GD.x,.75,GD.z),new THREE.Vector3(b.x,b.cy,b.z),wc,GD.wk==='jauh'?.03:.055,.16);
+      damage(b,dm);spark(bx,b.cy,bz,wc,W?7:4,{speed:2,size:.07});
+      if(W&&GD.wk==='sedang'){let o=null,od=1.5*1.5;for(const e of enemies){if(e.dead||e===b)continue;const q=(e.x-bx)*(e.x-bx)+(e.z-bz)*(e.z-bz);if(q<od){od=q;o=e}}
+        if(o){bolt(new THREE.Vector3(bx,b.cy,bz),new THREE.Vector3(o.x,o.cy,o.z),wc,.04,.16);damage(o,Math.round(dm*.6))}}
+      beep(GD.wk==='jauh'&&W?880:W?520:300,.05,'triangle',.025,-200)}
+/* animasi badan Penjaga saat menyerang, beda tiap senjata */
+function gdAtkPose(working,moving,dt){
+  if(GD.tgt){const b=GD.tgt;if(GD.st||working||moving){GD.tgt=null;GD.swing=0}else if(b.dead)GD.tgt=null;else{GD.g.rotation.y=Math.atan2(b.x-GD.x,b.z-GD.z);GD.hitT-=dt;if(GD.hitT<=0){GD.tgt=null;gdHit(b)}}}
+  if(GD.st)return;const B=GD.body;let rx=0,ry=0,pz=0;GD.arm.rotation.z=0;
+  if(GD.swing>0&&!working){const p=1-GD.swing/(GD.swN||.3),k=GD.wi?GD.wk:'',e=x=>Math.max(0,Math.min(1,x)),A=GD.arm,L=GD.larm,lg=GD.legs;
+    if(k==='dekat'){const wd=e(p/.3),sl=e((p-.3)/.3),bk=e((p-.6)/.4);   /* tebas: ancang ke kanan, sabet ke kiri sambil melangkah */
+      ry=-.75*wd+1.5*sl-.75*bk;rx=.2*Math.sin(sl*Math.PI)*(1-bk);pz=.16*sl*(1-bk);
+      A.rotation.x=-2.7*wd+2.5*sl-.2*bk*0;A.rotation.x=-2.7*wd+2.5*sl+.2*bk;A.rotation.z=-.5*wd+.9*sl-.4*bk;if(!GD.cn)L.rotation.x=.6*sl*(1-bk);
+      lg[0].rotation.x=-.5*sl*(1-bk);lg[1].rotation.x=.4*sl*(1-bk)}
+    else if(k==='sedang'){const wd=e(p/.3),th=e((p-.3)/.2),bk=e((p-.5)/.5),f=th*(1-bk);   /* tusuk: tarik mundur, lalu terjang lurus dengan dua tangan */
+      pz=-.12*wd*(1-th)+.34*f;rx=-.1*wd*(1-th)+.24*f;ry=-.35*wd*(1-bk);
+      A.rotation.x=-1.5+.35*wd*(1-th)-.15*f;if(!GD.cn)L.rotation.x=-1.15*Math.max(wd*(1-bk),f);
+      lg[0].rotation.x=-.75*f;lg[1].rotation.x=.55*f}
+    else if(k==='jauh'){const dr=e(p/.45),rl=e((p-.5)/.12),bk=e((p-.62)/.38),hold=1-bk;   /* bidik: badan menyamping, tarik, lepas, hentak */
+      ry=-.6*dr*hold;rx=-.16*dr*hold+.12*Math.sin(rl*Math.PI);pz=-.07*Math.sin(rl*Math.PI);
+      A.rotation.x=-1.55*hold*e(p/.15);A.rotation.z=-.25*dr*(1-rl)*hold;if(!GD.cn)L.rotation.x=(-1.55+.95*dr*(1-rl))*hold*e(p/.15);
+      lg[0].rotation.x=.3*dr*hold;lg[1].rotation.x=-.3*dr*hold}
+    else{const h=Math.sin(p*Math.PI);rx=.26*h;pz=.1*h;ry=.25*h;lg[0].rotation.x=-.35*h;lg[1].rotation.x=.3*h}}
+  B.rotation.set(rx,ry,0);B.position.z=pz}
 function updateGD(dt){
   if(GD.st){const s=GD.st;s.t-=dt;GD.task=null;
     if(s.type==='monkey'){s.n-=dt;if(s.n<=0){s.n=.45+R()*.5;GD.tx=clamp(GD.x+(R()*2-1)*2.6,-4.4,4.4);GD.tz=clamp(GD.z+(R()*2-1)*2.6,-10.5,10.5)}}else{GD.tx=GD.x;GD.tz=GD.z}
@@ -2293,16 +2320,12 @@ function updateGD(dt){
   else if(GD.auto==='water'&&frozen()){if(!GD.fz){GD.fz=1;say('Danau membeku, menunggu salju reda')}}
   else if(GD.auto){GD.fz=0;const t=nearNode(GD.auto);if(t)goNode(t,true);else{say(GD.auto==='stone'?'Batu habis':GD.auto==='water'?'Tidak ada danau':'Pohon habis');GD.auto=null;hudGD()}}
   else{GD.cd-=dt;if(GD.cd<=0){const W=GD.wi?WPN[GD.wk]:null,rr=W?W.r:1.1,mn=W?W.mn*W.mn:0;let b=null,bd=rr*rr;for(const e of enemies){if(e.dead)continue;const q=(e.x-GD.x)*(e.x-GD.x)+(e.z-GD.z)*(e.z-GD.z);if(q<bd&&q>=mn){bd=q;b=e}}
-    if(b){const dm=gdDmg(),wc=W?WPC[GD.wi-1]:0xffffff,bx=b.x,bz=b.z;GD.cd=W?W.cd:1.25;GD.swing=.3;GD.g.rotation.y=Math.atan2(b.x-GD.x,b.z-GD.z);
-      if(W&&GD.wk!=='dekat')bolt(new THREE.Vector3(GD.x,.75,GD.z),new THREE.Vector3(b.x,b.cy,b.z),wc,GD.wk==='jauh'?.03:.055,.16);
-      damage(b,dm);spark(bx,b.cy,bz,wc,W?7:4,{speed:2,size:.07});
-      if(W&&GD.wk==='sedang'){let o=null,od=1.5*1.5;for(const e of enemies){if(e.dead||e===b)continue;const q=(e.x-bx)*(e.x-bx)+(e.z-bz)*(e.z-bz);if(q<od){od=q;o=e}}
-        if(o){bolt(new THREE.Vector3(bx,b.cy,bz),new THREE.Vector3(o.x,o.cy,o.z),wc,.04,.16);damage(o,Math.round(dm*.6))}}
-      beep(GD.wk==='jauh'&&W?880:W?520:300,.05,'triangle',.025,-200)}}}
+    if(b){GD.cd=W?W.cd:1.25;GD.swN=W?WSW[GD.wk][GD.wi-1]:.3;GD.swing=GD.swN;GD.hitT=GD.swN*(W?WHF[GD.wk]:.5);GD.tgt=b;GD.g.rotation.y=Math.atan2(b.x-GD.x,b.z-GD.z)}}}
   gdRange();progGD(working);GD.swing=Math.max(0,GD.swing-dt);GD.g.position.set(GD.x,0,GD.z);const w=S.time*11;
   GD.legs[0].rotation.x=moving?Math.sin(w)*.7:0;GD.legs[1].rotation.x=moving?-Math.sin(w)*.7:0;GD.body.position.y=moving?Math.abs(Math.sin(w))*.04:working?Math.abs(Math.sin(S.time*10))*.035:0;
   GD.larm.rotation.x=GD.cn?-2.75+(moving?Math.sin(w)*.06:0):moving?-Math.sin(w)*.5:0;if(GD.cg){GD.cg.position.y=moving?Math.abs(Math.sin(w))*.035:0;GD.cg.rotation.z=moving?Math.sin(w)*.03:0}
-  GD.arm.rotation.x=working?-1.9+(Math.sin(S.time*10)*.5+.5)*2.1:GD.swing>0?-1.9+(1-GD.swing/.3)*2.1:moving?Math.sin(w)*.5:0;
+  GD.arm.rotation.x=working?-1.9+(Math.sin(S.time*10)*.5+.5)*2.1:GD.swing>0?-1.9+(1-GD.swing/(GD.swN||.3))*2.1:moving?Math.sin(w)*.5:0;
+  gdAtkPose(working,moving,dt);
   if(GD.st){const ty=GD.st.type,tt=S.time;
     if(ty==='snake'){GD.body.rotation.z=Math.sin(tt*2.5)*.28;GD.body.rotation.x=.25;GD.arm.rotation.x=GD.larm.rotation.x=.2;if(R()<dt*6)spark(GD.x+(R()-.5)*.4,1.45,GD.z,0xffe066,1,{speed:.8,up:1.5,size:.07})}
     else if(ty==='monkey'){GD.body.rotation.z=Math.sin(tt*9)*.18;GD.arm.rotation.x=-2.6+Math.sin(tt*14)*.5;GD.larm.rotation.x=-2.6-Math.sin(tt*14)*.5}
