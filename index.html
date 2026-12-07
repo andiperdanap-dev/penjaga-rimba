@@ -3175,9 +3175,10 @@ function shipCaptain(){const g=new THREE.Group();g.position.set(CAP_X,0,CAP_Z);
   const hat=new THREE.Group();hat.position.y=.15;H.add(hat);part(G.cyl,blk,.26,.05,.26,0,0,0,hat);part(G.cyl,blk,.15,.14,.15,0,.08,0,hat);part(G.tor,gold,.25,.25,.3,0,.02,0,hat).rotation.x=Math.PI/2;
   for(const a of[0,2.1,-2.1]){part(G.box,blk,.2,.09,.04,Math.sin(a)*.2,.07,Math.cos(a)*.2,hat).rotation.y=a}part(G.sph,white,.035,.035,.01,0,.07,.23,hat);
   const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.24,.78,0);B.add(a);part(G.cyl,navy,.06,.34,.06,0,-.17,0,a);part(G.sph,gold,.05,.03,.05,0,-.31,0,a);part(G.sph,skin,.05,.05,.05,0,-.36,0,a);arms.push(a)}
+  const gun=new THREE.Group();gun.position.set(0,-.38,.03);arms[0].add(gun);part(G.box,brown,.05,.12,.06,0,-.02,0,gun);part(G.cyl,lam(0x34343c),.025,.22,.025,0,-.16,.02,gun);part(G.box,gold,.055,.03,.065,0,.03,0,gun);
   const tel=new THREE.Group();tel.position.set(0,-.36,.04);arms[1].add(tel);part(G.cyl,gold,.04,.34,.04,0,-.1,0,tel);part(G.cyl,brown,.05,.12,.05,0,-.26,0,tel);tel.visible=false;
   blob(.35,g);outline(B,.02,.05);const au=new THREE.Mesh(new THREE.RingGeometry(.55,.8,32),new THREE.MeshBasicMaterial({color:0xfff07a,transparent:true,opacity:.9,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));au.renderOrder=5;au.rotation.x=-Math.PI/2;au.position.y=.08;au.visible=false;g.add(au);g.scale.setScalar(1.4);MAPG.add(g);
-  S.cap={g,B,H,wh,arms,tel,au,fx:0,cmd:8,k:0,boost:0,look:5,lw:-1,x:CAP_X,z:CAP_Z,captain:true}}
+  S.cap={g,B,H,wh,arms,tel,au,fx:0,sh:1.5,aim:0,ay:0,bul:[],cmd:8,k:0,boost:0,look:5,lw:-1,x:CAP_X,z:CAP_Z,captain:true}}
 function capSay(t,c){floatText(CAP_X,2,CAP_Z,t,c||'#ffe9a8')}
 function capUpd(dt){const C=S.cap;if(!C)return;const t=S.time;
   C.boost=Math.max(0,C.boost-dt);C.look-=dt;const look=C.look<0;if(C.look<-2.2)C.look=6+R()*5;
@@ -3185,7 +3186,17 @@ function capUpd(dt){const C=S.cap;if(!C)return;const t=S.time;
   C.tel.visible=look;C.arms[1].rotation.x=look?-2.6:-1.2+Math.sin(t*.7)*.15;C.arms[1].rotation.z=look?.5:0;C.arms[0].rotation.x=-1.2-Math.sin(t*.7)*.15;
   C.fx=Math.max(0,C.fx-dt);const on=C.boost>0||C.fx>0;C.au.visible=on;if(on){C.au.material.color.setHex(C.boost>0?0xfff07a:0x8fff7a);C.au.scale.setScalar(1+.25*Math.sin(t*8));C.au.material.opacity=.65+.3*Math.sin(t*8);C.arms[0].rotation.x=-2.9;C.arms[0].rotation.z=-.3}else C.arms[0].rotation.z=0;
   for(const c of S.cn||[])if(c.au){const v=C.boost>0&&c.lv>0;c.au.visible=v;if(v){c.au.scale.setScalar(1+.3*Math.sin(t*9+c.z));c.au.material.opacity=.6+.35*Math.sin(t*9+c.z);if(R()<dt*6)spark(c.x,.45,c.z,0xffc83c,2,{speed:.8,up:1.4,size:.06})}}
+  for(let i=C.bul.length-1;i>=0;i--){const b=C.bul[i];b.t+=dt;const k=Math.min(1,b.t/b.T),e=b.e,tx=e.dead?b.tx:e.x,tz=e.dead?b.tz:e.z;b.tx=tx;b.tz=tz;
+    b.m.position.set(b.sx+(tx-b.sx)*k,1.15+(((e.y||0)+.4)-1.15)*k,b.sz+(tz-b.sz)*k);b.m.lookAt(tx,.4,tz);
+    if(k>=1){MAPG.remove(b.m);C.bul.splice(i,1);spark(tx,.5,tz,0xffe066,6,{speed:1.8,up:1.5,size:.06});if(!e.dead)damage(e,b.dmg)}}
+  C.aim=Math.max(0,C.aim-dt);
+  if(C.aim>0){C.B.rotation.y=angLerp(C.B.rotation.y,C.ay,.35);C.arms[0].rotation.x=-1.55;C.arms[0].rotation.z=0}else C.B.rotation.y=angLerp(C.B.rotation.y,0,.08);
   if(S.over)return;
+  C.sh-=dt;if(C.sh<=0&&S.active){const rg=C.boost>0?9:7;let tg=null,bd=rg;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-CAP_X,e.z-CAP_Z);if(d<bd){bd=d;tg=e}}
+    if(tg){C.sh=C.boost>0?.28:1.6;C.ay=Math.atan2(tg.x-CAP_X,tg.z-CAP_Z);C.aim=.6;
+      const sx=CAP_X+Math.sin(C.ay)*.75,sz=CAP_Z+Math.cos(C.ay)*.75,m=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:0xfff07a}));m.scale.set(.08,.08,.5);m.renderOrder=6;m.material.depthTest=false;m.position.set(sx,1.15,sz);MAPG.add(m);
+      C.bul.push({m,e:tg,sx,sz,tx:tg.x,tz:tg.z,t:0,T:.12+bd*.03,dmg:Math.round((10+4*Math.max(1,S.wave))*(C.boost>0?1.2:1))});
+      spark(sx,1.15,sz,0xffb347,5,{speed:1.6,up:.6,size:.07});spark(sx,1.15,sz,0xdddddd,3,{speed:.8,up:.8,grav:-.3,life:.5,size:.08});beep(C.boost>0?520:440,.06,'square',.035,-260)}else C.sh=.3}
   if(S.wave!==C.lw&&S.active){C.lw=S.wave;capSay(S.wave%10===0?'Kraken! Semua siaga!':S.wave%5===0?'Hiu Martil datang!':CAP_LINES[Math.floor(R()*CAP_LINES.length)])}
   if(!S.active)return;C.cmd-=dt;
   if(C.cmd<=0){C.cmd=22;C.k++;
@@ -3194,7 +3205,7 @@ function capUpd(dt){const C=S.cap;if(!C)return;const t=S.time;
 function capSheet(){const C=S.cap,nx=C.k%2?'Tambal lambung':'Tembak serentak';
   return '<div class="info" style="display:block"><div class="txt"><h2>'+hic('crown').replace('class="hico"','class="hico h2i"')+'Nahkoda kapal</h2><div class="stats">'+(S.active?'Perintah berikutnya: <b>'+nx+'</b> dalam '+Math.ceil(C.cmd)+' dtk':'Menunggu gelombang berikutnya')+(C.boost>0?'<br><b style="color:#c9821c">Tembak serentak aktif · '+Math.ceil(C.boost)+' dtk</b>':'')+'</div></div>'
     +'<div class="acts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;width:auto"><button class="btn" data-gd="cnclose">Tutup</button></div></div>'
-    +'<div class="skill ic">'+hic('splash')+'<div><b>Tembak serentak</b><br>Semua meriam langsung menembak, lalu menembak 2× lebih cepat selama 6 detik.</div></div>'
+    +'<div class="skill ic">'+hic('atk')+'<div><b>Pistol Nahkoda</b><br>Menembak monster terdekat di laut maupun di geladak.</div></div>'+'<div class="skill ic">'+hic('splash')+'<div><b>Tembak serentak</b><br>Semua meriam langsung menembak dan menembak 2× lebih cepat selama 6 detik. Nahkoda ikut menembak beruntun dengan cepat.</div></div>'
     +'<div class="skill ic">'+hic('hp')+'<div><b>Tambal lambung</b><br>Kru Nahkoda menambal kapal, memulihkan sampai 12 darah kapal.</div></div>'
     +'<p class="hint">Nahkoda memberi perintah bergantian setiap 22 detik selama gelombang berlangsung.</p>'}
 /* darah hero di kapal: habis = pusing 45 detik */
