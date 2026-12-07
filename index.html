@@ -42,14 +42,14 @@ body{background:var(--rimba);color:var(--tinta);font-family:var(--font-body);fon
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 
-.hud{position:absolute;top:0;left:0;right:0;display:flex;gap:5px;align-items:center;
+.hud{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:5px;align-items:center;
   padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .chip{display:flex;align-items:center;gap:6px;background:var(--kertas);border:2px solid var(--tinta);border-radius:999px;
   padding:3px 9px 3px 5px;font-family:var(--font-display);font-weight:800;font-size:16px;line-height:1.2;
   box-shadow:0 3px 0 var(--tinta);font-variant-numeric:tabular-nums}
 .chip svg{width:22px;height:22px;flex:none}
 .chip small{font-family:var(--font-body);font-size:11px;font-weight:800;color:var(--tinta-pudar);letter-spacing:.06em;text-transform:uppercase}
-.chip.wave{position:absolute;top:80px;right:calc(max(16px,env(safe-area-inset-right,0px)) + 38px);padding:1px 9px;font-size:13px;gap:4px}
+.chip.wave{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + 38px);padding:1px 9px;font-size:13px;gap:4px}
 #mus{margin-left:auto}
 .icon-btn{pointer-events:auto;width:34px;height:34px;padding:0;border-radius:50%;background:var(--kertas);border:2px solid var(--tinta);
   box-shadow:0 3px 0 var(--tinta);display:grid;place-items:center;flex:none}
@@ -66,6 +66,7 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .modal:not(.home) .hakun{margin:12px 0 0}
 .pwab{text-align:left;background:#fff;border:2.5px solid var(--tinta);border-radius:14px;padding:10px 12px;margin-top:10px}.pwab b{font:800 15px var(--font-display);color:var(--lumut)}.pwab ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5;font-weight:700}.pwab u{text-decoration:none;font-weight:800;color:#b25a00}
 
+.skipw{align-self:flex-end;pointer-events:auto;font-size:13px;padding:5px 12px;background:#fff6df;line-height:1.2;text-align:center}.skipw small{display:block;font-size:10.5px;opacity:.75}
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;
   padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .dock>*{pointer-events:auto}
@@ -111,7 +112,7 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .opt{background:#fff;border:2px solid var(--tinta);border-radius:10px;padding:4px 8px;font-weight:800;font-size:12px}
 .hint{font-size:12px;color:var(--tinta-pudar);font-weight:800;line-height:1.4;margin-top:6px}
-.toasts{position:absolute;top:92px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
+.toasts{position:absolute;top:calc(92px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .toast{display:flex;align-items:center;gap:8px;background:var(--kertas);border:3px solid var(--tinta);border-radius:14px;padding:5px 14px 5px 8px;
   box-shadow:0 3px 0 var(--tinta);font-weight:800;font-size:12px;line-height:1.3;animation:toast 3.4s ease-out forwards}
@@ -120,9 +121,9 @@ button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 @keyframes toast{0%{opacity:0;transform:translateY(-16px) scale(.7)}7%{opacity:1;transform:scale(1.08)}13%{transform:scale(1)}86%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 .btn.pulse{animation:pulse .5s ease-out 3}
 @keyframes pulse{50%{transform:scale(1.16);background:var(--emas)}}
-.gdchip{position:absolute;top:52px;left:max(16px,env(safe-area-inset-left,0px));pointer-events:auto;font-size:13px;padding:2px 10px;gap:8px}
-.seachip{position:absolute;top:80px;left:max(16px,env(safe-area-inset-left,0px));pointer-events:auto;font-size:12px;padding:1px 9px}
-.homebtn{position:absolute;top:80px;right:max(16px,env(safe-area-inset-right,0px));pointer-events:auto;font-size:12px;padding:0;width:30px;height:24px;justify-content:center;gap:4px;cursor:pointer}
+.gdchip{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));pointer-events:auto;font-size:13px;padding:2px 10px;gap:8px}
+.seachip{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));pointer-events:auto;font-size:12px;padding:1px 9px}
+.homebtn{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));pointer-events:auto;font-size:12px;padding:0;width:30px;height:24px;justify-content:center;gap:4px;cursor:pointer}
 .homebtn span{display:none}.homebtn.sure{width:auto;padding:1px 9px 1px 6px}.homebtn.sure span{display:inline}
 .homebtn.sure{background:var(--beri);color:#fff}
 .gdchip .xp{width:44px;height:8px;border:2px solid var(--tinta);border-radius:6px;overflow:hidden;background:#fff}
@@ -397,6 +398,7 @@ span.th[data-th$=":1"]{background:radial-gradient(circle at 50% 30%,#f4f4f0,#9a9
 
   <div class="dock">
     <div class="sheet" id="sheet" hidden></div>
+    <button class="btn skipw" id="skipw" hidden></button>
     <div class="row">
       <button class="btn" id="speed" aria-label="Kecepatan permainan">x1</button>
       <button class="btn" id="bag" aria-label="Tas perlengkapan">Tas 0</button>
@@ -438,10 +440,12 @@ const cam=new THREE.OrthographicCamera(-5,5,5,-5,.1,120);
 const camBase=new THREE.Vector3(0,40*SIN,40*COS);
 cam.position.copy(camBase);cam.lookAt(0,0,0);
 let W=1,H=1;const ZSPAN=23;
+const SATP=document.createElement('div');SATP.style.cssText='position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(SATP);
+const satPx=()=>SATP.offsetHeight||0;
 function fit(){
   W=wrap.clientWidth||1;H=wrap.clientHeight||1;
   renderer.setSize(W,H,false);
-  const topPx=58,botPx=74,u=Math.max(.5,(H-topPx-botPx)/H);
+  const topPx=58+satPx(),botPx=74,u=Math.max(.5,(H-topPx-botPx)/H);
   const halfH=Math.max((ZSPAN*SIN+1.4)/(2*u),5.2/(W/H));
   const c=(topPx+(H-botPx))/2/H;
   cam.left=-halfH*W/H;cam.right=halfH*W/H;cam.top=2*halfH*c;cam.bottom=cam.top-2*halfH;cam.updateProjectionMatrix();
@@ -1113,7 +1117,8 @@ function floatText(x,y,z,txt,col){const p=toScreen(x,y,z),d=document.createEleme
 /* ---------- HUD ---------- */
 function hud(){nsBtn();mnBtn();$('coins').textContent=S.coins;$('lives').textContent=Math.max(0,S.lives);$('wave').textContent=S.wave+'/'+MAXW;
   const b=$('next');b.disabled=S.active||S.over;b.textContent=S.active?'Gel. '+S.wave+' berlangsung':S.auto>0?'Gel. '+(S.wave+1)+' dalam '+Math.ceil(S.auto)+' dtk':'Mulai Gel. '+Math.min(MAXW,S.wave+1)+(spType(S.wave+1)?' ★':'');
-  $('bag').textContent='Tas '+bagCount();}
+  $('bag').textContent='Tas '+bagCount();
+  const sk=$('skipw');if(sk){const on=canSkip();sk.hidden=!on;if(on)sk.innerHTML='Lompat ke Gel. '+(SKIPN+1)+'<small>+'+skipGain()+' koin · peta sudah pernah menang</small>'}}
 function addCoins(n){S.coins+=n;hud();sheet()}
 /* ---------- equipment ---------- */
 const SLOT_KEYS=['helm','baju','sarung','boots','senjata'];
@@ -2779,6 +2784,11 @@ function showMenu(title,text,color,extra){MENU=[title,text,color,extra];
   $('overlay').hidden=false;M.scrollTop=0;
   if(CHREV){const c=CHREV;CHREV=0;chReveal(c)}
 }
+/* lompat gelombang awal di peta yang sudah pernah dimenangkan */
+const SKIPN=3,canSkip=()=>S.wave===0&&!S.active&&!S.over&&(misGot(mapIdx)&1||mapIdx<GD.prog);
+function skipGain(){let g=0;for(let n=1;n<=SKIPN;n++)g+=(7+Math.floor(n*1.6))*(7+Math.floor(n/4))*CHM(1.6,2.4)+20+n*5;return Math.round(g*.8)}
+function skipEarly(){if(!canSkip())return;const g=skipGain();S.wave=SKIPN;S.coins+=g;setSeason(seasonAt(SKIPN));
+  banner('Lompat ke Gel. '+(SKIPN+1),'+'+g+' koin untuk gelombang yang dilewati');jingle([523,659,784],80,'triangle',.05);hud();sheet()}
 /* misi peta: 3 medali per peta */
 const MIS_K=['nofence','few','perfect','nomen'],MIS_T={nofence:'Menang tanpa memasang pagar jalan',few:'Menang dengan paling banyak 6 hero',perfect:'Menang tanpa kehilangan satu telur pun',nomen:'Menang tanpa membangun menara'};
 const misKind=i=>MIS_K[i%4],misList=i=>['Halau semua 20 gelombang','Kehilangan paling banyak 3 telur',MIS_T[misKind(i)]],
@@ -2852,7 +2862,7 @@ cv.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.cli
     const gp=groundAt(x,y);if(gp)gdCommand(gp,x,y);return;
   }
   S.gd=false;S.fsel=null;S.stsel=null;S.bag=false;S.slot=null;S.sel=best===S.sel?null:best;sheet();if(best)beep(600,.05,'sine',.03)});
-$('next').addEventListener('click',startWave);
+$('next').addEventListener('click',startWave);$('skipw').addEventListener('click',skipEarly);
 let homeT=0;
 $('homebtn').addEventListener('click',()=>{const b=$('homebtn');if(S.over)return;
   if(Date.now()>homeT){homeT=Date.now()+3000;b.classList.add('sure');b.lastChild.textContent='Yakin keluar?';setTimeout(()=>{if(Date.now()>=homeT-50){b.classList.remove('sure');b.lastChild.textContent='Keluar'}},3000);return}
@@ -3086,7 +3096,7 @@ function akunAct(a){
     if(r.t){LS.set('pr_t',r.t);LS.del('pr_dirty');AKUN.st='Tersimpan di akun'}else{saveGD();akunPush()}
     showMenu(MENU[0],MENU[1],MENU[2],MENU[3])},e=>showAkun(e.message))}
 loadMap(0);setSeason(0);buildGuardian();resetGD();showMenu('Penjaga Rimba','Monster mengincar telur di ujung jalan. Pasang hero di batu bundar dan evolusikan mereka. Gerakkan Penjaga untuk menebang pohon, mengambil batu, dan membangun pagar.');hud();SAVE_J=saveJSON();if(SAVE_REST)saveGD();startIntro();akunBoot();requestAnimationFrame(frame);
-window.__rimba={getINTRO:()=>INTRO,misCheck,misGot,step:n=>{for(let i=0;i<n&&!S.over;i++)update(.05)},damage,spType,spInfo,getMapIdx:()=>mapIdx,fenceVisual,DEST,getDSTP:()=>DSTP,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,mpkTap,MPK,getMPL:()=>MPL,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
+window.__rimba={getINTRO:()=>INTRO,skipEarly,canSkip,skipGain,satPx,misCheck,misGot,step:n=>{for(let i=0;i<n&&!S.over;i++)update(.05)},damage,spType,spInfo,getMapIdx:()=>mapIdx,fenceVisual,DEST,getDSTP:()=>DSTP,hovTo,getHOV:()=>HOV,hovRing,mnAsk,mnGo,mpkTap,MPK,getMPL:()=>MPL,GDR,nsAsk,nsGo,whAsk,whGo,whBtn,ACTS:()=>ACT,getPET:()=>PET,PWA,showPwa,akunGabung,autoSave,saveGD,kolFx,showKoleksi,showKartu,kolSee,chReveal,AKUN,akunPush,setModel,buildGudang,gudangSheet,carrySync,planCost,planStep,updateMenara,buildMenara,menaraSkill,showHatch,hatchP,WPN,showWeapons,showWardrobe,setWear,buyWear,pickGoods,MER,showShop,gdDmg,mkWpn,sandSkill,stunNear,PH,petHp,ACT,setGuard,updAct,musicState:()=>mMode,petXp,petLv,petSt,pst,petName,petCast,updateBats,PETS,PET,eggRoll,showPets,setPet,buildPet,mkPet,petThumb,showMenu,showWardrobe,setWear,frozen,WEAR,cycleWear,pickGoods,mkGuardian,refreshGD,getPATCH:()=>PATCH,mkPatch,whSpots,getWSPOT:()=>WSPOT,upMenara,MK,getWH:()=>WH,mkGudang,MENARA,mkMenara,chop,MER,merchantArrive,openShop,endGame,showShop,buyWear,WX,setSeason,seasonAt,afflict,BRS,GD,FENCES,TREES,MAPS,GHOST,loadMap,newGame,gdGo,gdCommand,gdAction,mkFence,addXp,dropItem,doFusion,S,pads,towers,enemies,placeTower,startWave,toScreen,sheet,hud,spawn};
 })();
 </script>
 
