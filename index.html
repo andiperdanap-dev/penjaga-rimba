@@ -746,15 +746,53 @@ function buildMonster(type,stage,mix){
     if(stage>=2){part(G.sph,goldM,.1,.1,.04,0,.5,.405,body);part(G.sph,mk(mix?TYPES[mix].accent:T.accent,{emissive:mix?TYPES[mix].accent:T.accent,emissiveIntensity:.9}),.068,.068,.05,0,.5,.425,body);
       for(const s of[-1,1])rot(part(G.box,goldM,.1,.02,.03,s*.12,.5,.4,body),0,-s*.35,s*.25)}
   }
-  if(mix){const T2=TYPES[mix],orb=new THREE.Group();orb.position.y=.62;orb.userData.v=3.2;body.add(orb);
+  if(mix&&mix!==type){const T2=TYPES[mix],orb=new THREE.Group();orb.position.y=.62;orb.userData.v=3.2;body.add(orb);
     for(let i=0;i<6;i++){const a=i/6*TAU,c=i%2?T2.color:T.color;part(G.sph,mk(c,{emissive:c,emissiveIntensity:.6}),.1,.1,.1,Math.cos(a)*.98,Math.sin(a*3)*.14,Math.sin(a)*.98,orb)}
     A.spins.push(orb);
     for(let i=0;i<3;i++)part(G.cone,mk(0xffd23c,{emissive:0xffa800,emissiveIntensity:.5}),.07,.24,.07,(i-1)*.16,.6+(i===1?.07:0),.2,head)}
-  if(mix&&mix===type){const W=mk(0xf4f1ea),wood=mk(0x6b4a2b),orb=mk(T.accent,{emissive:T.accent,emissiveIntensity:.8});
-    part(G.cone,W,.24,.4,.17,0,-.36,.27,head).rotation.x=Math.PI+.25;part(G.sph,W,.2,.1,.12,0,-.16,.36,head);
-    for(const sd of[-1,1]){const b=part(G.box,W,.2,.065,.08,sd*.2,.19,.37,head);b.rotation.z=-sd*.3;part(G.sph,W,.12,.06,.07,sd*.11,-.12,.42,head)}
-    const sf=new THREE.Group();sf.position.set(.55,.05,.12);sf.rotation.z=-.12;body.add(sf);part(G.cyl,wood,.04,1.25,.04,0,.62,0,sf);part(G.tor,wood,.09,.09,.6,0,1.28,0,sf);
-    const o=part(G.sph,orb,.11,.11,.11,0,1.3,0,sf);o.userData.v=2.4;A.spins.push(o);A.flames.push(o)}
+  if(mix&&mix===type){const W=mk(0xf4f1ea),wood=mk(0x5a3a1e),robe=mk(T.dark),gl=c=>mk(c,{emissive:c,emissiveIntensity:.85}),ac=gl(T.accent),lc=gl(T.color),gold=goldM,PI=Math.PI;
+    const R=(me,x,y,z)=>{me.rotation.set(x,y,z);return me},gem=(mat,x,y,z,sz,par)=>{part(G.cone,mat,sz,sz*1.6,sz,x,y+sz*.8,z,par);R(part(G.cone,mat,sz,sz*1.1,sz,x,y-sz*.55,z,par),PI,0,0)};
+    /* jubah, kerah emas, bantalan bahu */
+    part(G.cone,robe,.56,.8,.4,0,.32,-.16,body);part(G.cone,mk(T.color),.5,.5,.36,0,.12,-.2,body);
+    R(part(G.tor,gold,.31,.31,.55,0,.72,0,body),PI/2,0,0);
+    for(const sd of[-1,1]){part(G.sph,gold,.18,.1,.18,sd*.37,.7,0,body);R(part(G.cone,gold,.05,.18,.05,sd*.47,.8,0,body),0,0,-sd*.7);part(G.sph,ac,.05,.05,.05,sd*.37,.73,.15,body)}
+    part(G.box,gold,.08,.4,.03,0,.4,.44,body);gem(ac,0,.5,.47,.05,body);
+    /* janggut panjang berlapis + kumis menjuntai + alis tebal */
+    R(part(G.cone,W,.27,.66,.19,0,-.47,.27,head),PI+.22,0,0);R(part(G.cone,W,.18,.5,.14,0,-.42,.33,head),PI+.3,0,0);part(G.sph,W,.22,.12,.13,0,-.16,.36,head);
+    part(G.sph,gold,.045,.045,.045,0,-.74,.36,head);
+    for(const sd of[-1,1]){R(part(G.box,W,.22,.07,.09,sd*.2,.2,.37,head),0,0,-sd*.32);part(G.sph,W,.12,.06,.07,sd*.11,-.12,.42,head);
+      R(part(G.cone,W,.055,.3,.05,sd*.2,-.27,.4,head),0,0,sd*.35);part(G.sph,gold,.03,.03,.03,sd*.24,-.42,.4,head)}
+    /* mahkota tujuh duri + permata */
+    const cr=new THREE.Group();cr.position.set(0,.36,0);head.add(cr);R(part(G.tor,gold,.3,.3,.6,0,0,0,cr),PI/2,0,0);
+    for(let i=0;i<7;i++){const an=i/7*2*PI,h=i===0?.32:i%2?.15:.22;part(G.cone,gold,.05,h,.05,Math.sin(an)*.3,h/2,Math.cos(an)*.3,cr)}
+    const cg=new THREE.Group();cg.position.set(0,.42,.3);cr.add(cg);gem(ac,0,0,0,.07,cg);A.flames.push(cg);
+    /* lingkaran cahaya di belakang kepala */
+    const ha=new THREE.Group();ha.position.set(0,.14,-.42);head.add(ha);part(G.tor,ac,.56,.56,.3,0,0,0,ha);part(G.tor,lc,.44,.44,.16,0,0,0,ha);
+    for(let i=0;i<12;i++){const an=i/12*2*PI,c=part(G.cone,i%2?lc:ac,.035,i%2?.12:.2,.035,Math.cos(an)*(i%2?.66:.7),Math.sin(an)*(i%2?.66:.7),0,ha);c.rotation.z=an-PI/2}
+    /* tongkat dengan ujung khas elemen */
+    const sf=new THREE.Group();sf.position.set(.58,.02,.14);sf.rotation.z=-.1;body.add(sf);part(G.cyl,wood,.045,1.45,.045,0,.72,0,sf);
+    for(const y of[.35,.9,1.4])R(part(G.tor,gold,.06,.06,.5,0,y,0,sf),PI/2,0,0);
+    const top=new THREE.Group();top.position.y=1.5;sf.add(top);
+    if(type==='fire'){for(let i=0;i<3;i++){const an=i/3*2*PI;R(part(G.cone,gold,.035,.32,.035,Math.cos(an)*.1,.12,Math.sin(an)*.1,top),Math.sin(an)*.45,0,-Math.cos(an)*.45)}
+      const fl=part(G.cone,gl(0xffd23c),.09,.36,.09,0,.2,0,top);A.flames.push(fl);const f2=part(G.cone,gl(0xff5a1f),.13,.26,.13,0,.12,0,top);A.flames.push(f2)}
+    else if(type==='water'){part(G.cone,gold,.035,.46,.035,0,.26,0,top);for(const sd of[-1,1]){R(part(G.cone,gold,.03,.34,.03,sd*.13,.2,0,top),0,0,-sd*.25);R(part(G.tor,gold,.07,.07,.4,sd*.07,.02,0,top),0,PI/2,0)}
+      part(G.sph,mk(0x9fe8ff,{emissive:0x5ac8ff,emissiveIntensity:.7,transparent:true,opacity:.8}),.1,.1,.1,0,.16,0,top)}
+    else if(type==='leaf'){for(let i=0;i<4;i++){const an=i/4*2*PI;R(part(G.cyl,wood,.025,.3,.025,Math.cos(an)*.07,.13,Math.sin(an)*.07,top),Math.sin(an)*.5,0,-Math.cos(an)*.5);
+        R(part(G.sph,mk(0x5bc44a),.09,.025,.05,Math.cos(an)*.18,.3,Math.sin(an)*.18,top),0,-an,.4)}
+      part(G.sph,gl(0xb6ff6a),.09,.09,.09,0,.2,0,top)}
+    else{for(const [y,r] of[[.08,.13],[.2,.1],[.3,.07]])R(part(G.tor,gold,r,r,.5,0,y,0,top),PI/2,0,0);gem(gl(0xfff36b),0,.24,0,.07,top);
+      const sp=part(G.cone,gl(0xfff36b),.03,.3,.03,0,.5,0,top);A.flames.push(sp)}
+    const og=new THREE.Group();og.position.y=.42;og.userData.v=2.4;top.add(og);gem(ac,0,0,0,.075,og);A.spins.push(og);
+    /* bola sihir di tangan kiri */
+    const lo=part(G.sph,lc,.09,.09,.09,-.56,.5,.2,body);A.flames.push(lo);
+    /* rune mengorbit badan */
+    const ru=new THREE.Group();ru.position.y=.55;ru.userData.v=1.5;body.add(ru);
+    for(let i=0;i<4;i++){const an=i/4*2*PI;R(part(G.box,i%2?ac:lc,.11,.11,.03,Math.cos(an)*.82,Math.sin(an*2)*.12,Math.sin(an)*.82,ru),0,-an,PI/4)}A.spins.push(ru);
+    /* lingkaran sihir di tanah */
+    const gr=new THREE.Group();gr.position.y=.03;gr.userData.v=-.8;g.add(gr);
+    const gm=bas(T.accent,{transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});
+    R(part(G.ring,gm,.95,.95,1,0,0,0,gr),-PI/2,0,0);R(part(G.ring,gm,.7,.7,1,0,0,0,gr),-PI/2,0,0);
+    for(let i=0;i<6;i++){const an=i/6*2*PI;R(part(G.box,gm,.1,.1,.01,Math.cos(an)*.82,0,Math.sin(an)*.82,gr),-PI/2,0,an+PI/4)}A.spins.push(gr)}
   g.scale.setScalar([1,1.14,1.3,1.45][fst]);
   g.userData={body,head,A};outline(g,.02,.09);
   return g;
