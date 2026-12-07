@@ -384,8 +384,8 @@ span.th[data-th$=":1"]{background:radial-gradient(circle at 50% 30%,#f4f4f0,#9a9
     <button class="icon-btn off" id="whb" aria-label="Gudang belum dibangun"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" fill="#d0522f" stroke="#2c2118" stroke-width="2" stroke-linejoin="round"/><path d="M5.500 10.500V20h13v-9.500" fill="#d9a05b" stroke="#2c2118" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="#6b4a2a" stroke="#2c2118" stroke-width="1.800" stroke-linejoin="round"/></svg><i></i></button>
     <button class="icon-btn off" id="nsb" aria-label="Pagar sarang belum dipasang"><svg viewBox="0 0 24 24"><path d="M3 10.500h18M3 16h18" stroke="#6b4a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M5 20V8l2-2.500L9 8v12zM10 20V7l2-2.500L14 7v13zM15 20V8l2-2.500L19 8v12z" fill="#d9a05b" stroke="#2c2118" stroke-width="1.700" stroke-linejoin="round"/></svg><i></i></button>
     <button class="icon-btn off" id="mnb" aria-label="Menara panah belum ada"><svg viewBox="0 0 24 24"><path d="M8 21l1.200-10h5.600L16 21z" fill="#b07a3a" stroke="#2c2118" stroke-width="1.700" stroke-linejoin="round"/><path d="M6 11V6h2.500v2h2V6h3v2h2V6H18v5z" fill="#d9a05b" stroke="#2c2118" stroke-width="1.700" stroke-linejoin="round"/><path d="M12 21v-4" stroke="#2c2118" stroke-width="1.700" stroke-linecap="round"/></svg><i></i></button>
-    <button class="icon-btn" id="mus" aria-label="Musik hidup/mati"><svg viewBox="0 0 24 24"><path d="M9 17V5l10-2v12" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="3" fill="#2c2118"/><circle cx="16.5" cy="15.5" r="3" fill="#2c2118"/><path id="musx" d="M3 3l18 18" stroke="#e8456b" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    <button class="icon-btn" id="snd" aria-label="Efek suara hidup/mati"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2c2118"/><path id="sndw" style="display:none" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#2c2118" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" id="mus" aria-label="Musik hidup/mati"><svg viewBox="0 0 24 24"><path d="M9 17V5l10-2v12" fill="none" stroke="#2c2118" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="3" fill="#2c2118"/><circle cx="16.5" cy="15.5" r="3" fill="#2c2118"/><path id="musx" style="display:none" d="M3 3l18 18" stroke="#e8456b" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" id="snd" aria-label="Efek suara hidup/mati"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#2c2118"/><path id="sndw" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#2c2118" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
   <button class="chip gdchip" id="gdchip" aria-label="Penjaga"></button>
@@ -1035,7 +1035,7 @@ const selRing=new THREE.Mesh(G.ring,bas(0xffb72b,{depthWrite:false,side:THREE.Do
 selRing.rotation.x=-Math.PI/2;selRing.position.y=.11;selRing.scale.setScalar(.68);selRing.visible=false;scene.add(selRing);
 
 /* ---------- audio ---------- */
-let AC=null,soundOn=false,lastPop=0;
+let AC=null,soundOn=true,lastPop=0;
 function beep(f,d,type,v,slide){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);
@@ -1082,7 +1082,7 @@ const MUSIC={
   boss2:{bpm:132,wave:'square',roots:[45,45,41,40],chords:[[57,60,64],[57,60,64],[53,57,60],[52,56,59]],
     lead:[69,0,69,72,76,0,75,76, 81,0,76,72,69,0,72,0, 77,0,77,81,84,0,81,77, 76,80,83,80,76,0,71,68]}
 };
-let musicOn=false,MG=null,mTimer=null,mStep=0,mNext=0,mMode='calm',noiseBuf=null;
+let musicOn=true,MG=null,mTimer=null,mStep=0,mNext=0,mMode='calm',noiseBuf=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function tone(t,m,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=mf(m);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -3137,6 +3137,8 @@ $('seachip').addEventListener('click',()=>banner('Musim '+SEA(WX.sea).n,SEA(WX.s
 $('speed').addEventListener('click',()=>{S.speed=S.speed%3+1;$('speed').textContent='x'+S.speed});
 $('sheet').addEventListener('click',statTip);$('sheet').addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest('[data-st]'))statTip(e)});$('whb').addEventListener('click',whAsk);$('nsb').addEventListener('click',nsAsk);$('mnb').addEventListener('click',mnAsk);
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;$('sndw').style.display=soundOn?'':'none';hsetSync();if(soundOn)beep(660,.08,'sine',.12)});
+function audioSet(on){soundOn=musicOn=on;$('sndw').style.display=on?'':'none';$('musx').style.display=on?'none':'';if(MG)MG.gain.value=on?.6:0;hsetSync()}
+document.addEventListener('pointerdown',()=>{if(musicOn&&!MG&&!document.getElementById('intro'))startMusic()},true);
 $('mus').addEventListener('click',()=>{musicOn=!musicOn;$('musx').style.display=musicOn?'none':'';if(MG)MG.gain.value=musicOn?.6:0;if(musicOn)startMusic();hsetSync()});
 $('modal').addEventListener('click',e=>{const w=e.target.closest('[data-wear]');if(w){cycleWear(w.dataset.wear);return}if(e.target.closest('[data-ward]')){showWardrobe('helm');return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.pwa){pwaAct();return}if(b.dataset.set){$(b.dataset.set).click();return}if(b.dataset.akun){akunAct(b.dataset.akun);return}if(b.dataset.kol){showKoleksi(b.dataset.kol);return}if(b.dataset.ris){showRiset(b.dataset.ris);return}if(b.dataset.rs){rsBuy(b.dataset.rs);return}if(b.dataset.kc){showKartu(b.dataset.kc);return}if(b.dataset.ws){showWardrobe(b.dataset.ws);return}if('pi' in b.dataset){setPet(b.dataset.pi);return}if(b.dataset.pg){setGuard(b.dataset.pg);return}if(b.dataset.wi){setWear(b.dataset.wi);return}if(b.dataset.map)newGame(+b.dataset.map);else if(b.dataset.shop)showShop();else if(b.dataset.buy)buyWear(b.dataset.buy);else if(b.dataset.back){if(S.pause){S.pause=false;$('overlay').hidden=true;hud();sheet()}else showMenu(MENU[0],MENU[1],MENU[2],MENU[3])}});
 $('bag').addEventListener('click',()=>{S.bag=!(S.bag&&!S.sel);S.fsel=null;S.stsel=null;S.sel=null;S.slot=null;S.gd=false;S.fmode=false;sheet()});
@@ -3291,7 +3293,7 @@ function startIntro(){
       props.forEach(p=>scene.remove(p.mon?p.m.root:p.g));cam.zoom=1;cam.position.copy(camBase);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
       wrap.classList.remove('cine');el.classList.add('out');setTimeout(()=>el.remove(),700)}};
   q('isplash').addEventListener('click',()=>I.go());q('iskip').addEventListener('click',()=>I.end());
-  q('isnd').addEventListener('click',e=>{snd=!snd;e.currentTarget.textContent='Suara: '+(snd?'hidup':'mati')});
+  q('isnd').addEventListener('click',e=>{snd=!snd;e.currentTarget.textContent='Suara: '+(snd?'hidup':'mati');try{audioSet(snd)}catch(_){}});
 }
 
 /* ---------- Akun: simpan progres ke server ---------- */
